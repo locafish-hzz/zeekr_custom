@@ -21,7 +21,10 @@ from .const import (
     DOMAIN,
     PLATFORMS,
 )
+
+
 from .coordinator import ZeekrDataUpdateCoordinator
+from .services import async_setup_services, async_unload_services
 from .zeekr_api.controller import Controller
 from .zeekr_api.exceptions import ZeekrAPIError, ZeekrAuthError
 
@@ -41,11 +44,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     config = config_entry.data
     options = config_entry.options
     mobile = config_entry.title
-
     if not hass.data[DOMAIN]:
-        # TODO: 注册service
-        # async_setup_services(hass)
-        pass
+        await async_setup_services(hass)
 
     if mobile in hass.data[DOMAIN] and CONF_SCAN_INTERVAL in hass.data[DOMAIN][mobile]:
         scan_interval = hass.data[DOMAIN][mobile][CONF_SCAN_INTERVAL]
@@ -78,7 +78,6 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         )
         for vin in cars
     }
-
     hass.data[DOMAIN][config_entry.entry_id] = {
         "controller": controller,
         "coordinators": coordinators,
@@ -99,6 +98,8 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
         if entry_data:
             for listener in entry_data.get(DATA_LISTENER, []):
                 listener()
+        if not hass.data[DOMAIN]:
+            await async_unload_services(hass)
         _LOGGER.debug("Unloaded entry for %s", config_entry.title)
     return unload_ok
 

@@ -47,9 +47,9 @@ async def async_setup_entry(hass: HomeAssistant, config_entry, async_add_entitie
     coordinators = entry_data["coordinators"]
     cars = entry_data["cars"]
     entities = []
-
     for vin, car in cars.items():
         coordinator = coordinators[vin]
+        profile = car.profile
         entities.append(ZeekrCarDoors(car, coordinator))
         for door_sensor in DOOR_SENSORS:
             entities.append(ZeekrCarDoor(car, coordinator, door_sensor))
@@ -60,11 +60,16 @@ async def async_setup_entry(hass: HomeAssistant, config_entry, async_add_entitie
         entities.append(ZeekrCarUnlocked(car, coordinator))
         entities.append(ZeekrCarPluggedIn(car, coordinator))
         entities.append(ZeekrCarTrunk(car, coordinator))
-        entities.append(ZeekrCarEngineHood(car, coordinator))
-        entities.append(ZeekrCarSunroof(car, coordinator))
-        entities.append(ZeekrCarRearSunshade(car, coordinator))
-        entities.append(ZeekrCarDefrost(car, coordinator))
-        entities.append(ZeekrCarSteeringWheelHeating(car, coordinator))
+        if profile.has_engine_hood:
+            entities.append(ZeekrCarEngineHood(car, coordinator))
+        if profile.has_sunroof:
+            entities.append(ZeekrCarSunroof(car, coordinator))
+        if profile.has_rear_sunshade:
+            entities.append(ZeekrCarRearSunshade(car, coordinator))
+        if profile.has_defrost:
+            entities.append(ZeekrCarDefrost(car, coordinator))
+        if profile.has_steering_wheel_heating:
+            entities.append(ZeekrCarSteeringWheelHeating(car, coordinator))
 
     async_add_entities(entities, update_before_add=True)
 

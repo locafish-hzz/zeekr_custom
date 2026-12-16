@@ -3,17 +3,23 @@ class Zeekr3DCard extends HTMLElement {
     if (!config.entity) {
       throw new Error("zeekr-3d-card requires an entity");
     }
-
     this._config = {
-      url: "/local/zeekr_7x/model/index.html",
+      // `url` may be omitted: the card resolves the viewer from the vehicle's
+      // `model_url` attribute (published by the integration's vehicle
+      // profile), falling back to a name-based guess.  An explicit `url`
+      // always wins.
+      url: "",
       height: "520px",
       ...config,
     };
+    this._resolvedUrl = this._config.url || "";
+    this._lastEntityRef = undefined;
+    this._modelReloadUnsub = null;
 
     this.innerHTML = `
       <ha-card>
         <div class="zeekr-3d-frame">
-          <iframe title="Zeekr 7X 3D" allow="fullscreen"></iframe>
+          <iframe title="Zeekr 3D" allow="fullscreen"></iframe>
         </div>
       </ha-card>
     `;
@@ -38,19 +44,22 @@ class Zeekr3DCard extends HTMLElement {
     this.appendChild(style);
 
     this._iframe = this.querySelector("iframe");
-    // 给 iframe URL 自动追加时间戳防止 HA / 浏览器缓存旧 model.html。
-    // yaml 里的 ?v=xxx 仍然有效,在它后面追加 &_t=timestamp。
-    const baseUrl = this._config.url;
-    const sep = baseUrl.includes("?") ? "&" : "?";
-    this._iframe.src = `${baseUrl}${sep}_t=${Date.now()}`;
     this._iframe.addEventListener("load", () => this._postState());
     this.style.setProperty("--zeekr-3d-height", this._config.height);
+    if (this._resolvedUrl) {
+      this._setIframeSrc(this._resolvedUrl);
+    }
   }
 
   set hass(hass) {
     this._hass = hass;
     if (!this._config?.entity) {
       return;
+    }
+    // The first `hass` arrives after `connectedCallback`, and it is also
+    // where `hass.connection` becomes available, so (re)subscribe here.
+    if (!this._modelReloadUnsub && this.isConnected) {
+      this._subscribeModelReload();
     }
     // HA recreates the entity object on every state change, so reference
     // equality is a correct cheap way to skip unrelated entity updates.
@@ -60,6 +69,76 @@ class Zeekr3DCard extends HTMLElement {
     }
     this._lastEntityRef = entity;
     this._postState();
+  }
+
+  connectedCallback() {
+    // Listen for zeekr_custom.reload_model: the integration fires
+    // `zeekr_custom_model_reload` on the HA bus, and the frontend's
+    // `hass.connection.subscribeEvents` delivers it here.  The card then
+    // hard-reloads the iframe with a fresh cache-busting value without the
+    // user reloading the whole dashboard.
+    this._subscribeModelReload();
+  }
+
+  disconnectedCallback() {
+    this._unsubscribeModelReload();
+  }
+
+  async _subscribeModelReload() {
+    if (this._modelReloadUnsub || !this._hass?.connection?.subscribeEvents) {
+      return;
+    }
+    try {
+      this._modelReloadUnsub = await this._hass.connection.subscribeEvents(
+        (event) => {
+          const cacheBust = event?.data?.cache_bust;
+          if (this._resolvedUrl) {
+            this._setIframeSrc(this._resolvedUrl, cacheBust);
+          }
+        },
+        "zeekr_custom_model_reload",
+      );
+    } catch (err) {
+      // The websocket may not be ready yet; hass will trigger a retry.
+      console.warn("[zeekr-3d-card] model reload subscription failed", err);
+    }
+  }
+
+  _unsubscribeModelReload() {
+    if (this._modelReloadUnsub) {
+      this._modelReloadUnsub();
+      this._modelReloadUnsub = null;
+    }
+  }
+
+  _setIframeSrc(baseUrl, cacheBust) {
+    // Give the iframe URL an auto timestamp so HA / the browser do not cache
+    // an old model.html.  A `?v=xxx` in the yaml still works; append `&_t=`.
+    const sep = baseUrl.includes("?") ? "&" : "?";
+    const stamp =
+      cacheBust !== undefined && cacheBust !== null
+        ? `_t=${Date.now()}-${cacheBust}`
+        : `_t=${Date.now()}`;
+    this._resolvedUrl = baseUrl;
+    this._iframe.src = `${baseUrl}${sep}${stamp}`;
+  }
+
+  _modelUrlForName(name) {
+    const modelName = String(name || "").toLowerCase();
+    if (modelName.includes("001")) {
+      return "/local/zeekr_001/model/index.html";
+    }
+    return "/local/zeekr_7x/model/index.html";
+  }
+
+  _resolveModelUrl(attrs) {
+    // Prefer the integration-provided `model_url` (single source of truth in
+    // zeekr_api/vehicle_profile.py); fall back to the name heuristic.
+    const fromProfile = attrs.model_url;
+    if (fromProfile) {
+      return fromProfile;
+    }
+    return this._modelUrlForName(attrs.model_name || attrs.model);
   }
 
   getCardSize() {
@@ -77,6 +156,15 @@ class Zeekr3DCard extends HTMLElement {
     }
 
     const attrs = entity.attributes || {};
+
+    // Resolve the viewer URL once the vehicle's profile is known.  An
+    // explicit `url` in the card config always wins.
+    if (!this._config.url) {
+      const desired = this._resolveModelUrl(attrs);
+      if (desired && desired !== this._resolvedUrl) {
+        this._setIframeSrc(desired);
+      }
+    }
     const state = {
       model: attrs.model_name || attrs.model || "极氪 7X",
       display: entity.state || "parked",
@@ -143,6 +231,6 @@ customElements.define("zeekr-3d-card", Zeekr3DCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "zeekr-3d-card",
-  name: "Zeekr 7X 3D Card",
-  description: "Rotatable Zeekr 7X model driven by zeekr_custom display_state attributes.",
+  name: "Zeekr 3D Card",
+  description: "Rotatable Zeekr model driven by zeekr_custom display_state attributes.",
 });

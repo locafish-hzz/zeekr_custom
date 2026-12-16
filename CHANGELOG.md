@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Zeekr 001 support**: model-aware vehicle profiles (`zeekr_api/vehicle_profile.py`).
+  `ZeekrCar.profile` now describes which features a model/trim exposes, and the
+  entity platforms only create the entities that apply (no more permanently
+  `unknown` sunroof/sunshade/ventilation sensors on cars without them).
+  `001` (and the legacy dataset aliases `00124`/`00125`/`00126`) are recognised
+  as the old-platform model; `ZeekrCar.model_name` maps them to "Zeekr 001".
+- **001 3D viewer** (`www/zeekr_001/model/index.html`): 001 part naming,
+  material restyling, door-hinge repivoting, and the same postMessage state
+  contract as the 7X viewer. Drop `zeekr_001.glb` (and optional
+  `zeekr_001_wheels.glb` / `zeekr_001_interior.glb`) into that folder.
+- `zeekr-3d-card.js` now resolves the viewer URL from the vehicle's
+  `model_url` attribute (published by the vehicle profile) when no explicit
+  `url` is configured, falling back to a `model_name` guess
+  (7X → `/local/zeekr_7x`, 001 → `/local/zeekr_001`).
+- **`zeekr_custom.reload_model` service** (`services.py`, `services.yaml`):
+  fires a `zeekr_custom_model_reload` bus event that the 3D cards pick up via
+  `hass.connection.subscribeEvents(...)` and use to hard-reload their iframe
+  (new `_t=<timestamp>-<cache_bust>`), without a HA restart or full browser
+  reload.  Use it after replacing a GLB / index.html.
+- `VehicleProfile.model_url`: the `/local` path of the model's 3D viewer,
+  surfaced as the `model_url` attribute on `display_state`.
+- **`DC1E` 001 support** (the 001's `appModelCode` on the new platform), with
+  the field quirks observed on a real car:
+  - no openable sunroof / no rear sunshade — those telemetry fields carry the
+    optional **EC panorama roof** ("EC 天幕"), not a sunroof.  `has_sunroof` /
+    `has_rear_sunshade` are `False` and the EC roof is not exposed as an
+    entity (only `ZeekrCar.ec_roof_position`).
+  - `centralLockingStatus == "2"` means *locked* on this car
+    (`VehicleProfile.lock_status_locked_values`, default now `("2",)`).
+  - `electricVehicleStatus.isPluggedIn` is missing; `is_plugged_in` falls back
+    to `statusOfChargerConnection` so the plugged-in binary sensor is always
+    `已插枪 / 未插枪` instead of `unknown`
+    (`VehicleProfile.has_is_plugged_in_field`).
+  - the `model` sensor shows `"<name>（<code>）"` (e.g. `Zeekr 001（DC1E）`).
+- Docs: `docs/zeekr_001_support.md` covering profiles, entity gating and how to
+  export the 001 GLB from the Laya3D dump.
+
+### Changed
+
+- `display_state` respects the profile: the 7X-only sunroof reality check only
+  runs when the profile declares a sunroof, and `rear_sunshade_open` is only
+  reported for models that have a rear sunshade.
+
 ## [0.0.1] - 2026-05-06
 
 Initial public release of `zeekr_custom` for Home Assistant.
@@ -63,3 +108,4 @@ Initial public release of `zeekr_custom` for Home Assistant.
 
 [Unreleased]: https://github.com/invoker-karl/zeekr_custom/compare/v0.0.1...HEAD
 [0.0.1]: https://github.com/invoker-karl/zeekr_custom/releases/tag/v0.0.1
+

@@ -148,12 +148,25 @@ zeekr_custom/
 The reverse-engineered API client supports both old and new Zeekr cloud platforms. Tested on:
 
 - ✅ Zeekr 7X (new platform, panoramic glass roof variant)
+- ✅ Zeekr 001 (old platform) — model-aware profiles gate the entity set to
+  what the car actually exposes and ship a dedicated 001 3D viewer
 
-Other models *should* work for read-only telemetry but may need entity/dashboard tweaks:
+## Model-aware entities
 
-- 001, 009, 001 FR, X, 001 (FR), Mix, …
+Each vehicle is assigned a capability profile from its `appModelCode`
+(`zeekr_api/vehicle_profile.py`).  Features a car does not have (e.g. an
+openable sunroof, a rear sunshade, seat ventilation) simply do not produce
+entities, so the entity list stays clean and nothing stays permanently
+`unknown`.
 
-If you successfully use this integration with another model, please open an issue with details.
+See [`docs/zeekr_001_support.md`](docs/zeekr_001_support.md) for the 001
+details, along with how to export the 001 GLB from a Laya3D scene.
+
+## 3D card
+
+`zeekr-3d-card.js` picks the right viewer automatically based on the vehicle's
+`model_name` attribute (7X → `/local/zeekr_7x`, 001 → `/local/zeekr_001`).
+An explicit `url:` in the card config still overrides it.
 
 ---
 

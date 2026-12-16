@@ -4,6 +4,8 @@
 
 from typing import Any
 
+from .vehicle_profile import get_profile, model_name_for
+
 ChargingState = [
     "NOT_CHARGING",
     "DEFAULT",
@@ -25,6 +27,7 @@ ChargingState = [
 
 MODEL_NAMES = {
     "CX1E": "Zeekr 7X",
+    "001": "Zeekr 001",
 }
 
 
@@ -106,8 +109,12 @@ class ZeekrCar:
     @property
     def model_name(self):
         """Return model name."""
-        model_code = self.model_code
-        return MODEL_NAMES.get(model_code, model_code)
+        return model_name_for(self.model_code)
+
+    @property
+    def profile(self):
+        """Return the vehicle capability profile for this car."""
+        return get_profile(self.model_code)
 
     @property
     def os_version(self):
@@ -346,8 +353,23 @@ class ZeekrCar:
 
     @property
     def is_plugged_in(self):
-        """Return True if the charge cable is connected."""
-        return _as_bool(self.electric_vehicle_status.get("isPluggedIn"))
+        """Return True if the charge cable is connected.
+
+        New-platform cars report ``electricVehicleStatus.isPluggedIn`` (a
+        booleanish string).  Some cars (e.g. the DC1E 001) omit that field
+        entirely and instead report ``statusOfChargerConnection`` ("0" =
+        not connected, "1" = connected).  Fall back to that so the sensor is
+        always a clean yes/no instead of ``unknown``.
+        """
+        ev = self.electric_vehicle_status
+        if self.profile.has_is_plugged_in_field:
+            value = _as_bool(ev.get("isPluggedIn"))
+            if value is not None:
+                return value
+        status = _as_int(ev.get("statusOfChargerConnection"))
+        if status is not None:
+            return status == 1
+        return False
 
     @property
     def charge_lid_open(self):
@@ -430,7 +452,7 @@ class ZeekrCar:
         status = self.driving_safety_status.get("centralLockingStatus")
         if status is None:
             return None
-        return status == "1"
+        return str(status) in self.profile.lock_status_locked_values
 
     @property
     def is_unlocked(self):
@@ -467,6 +489,19 @@ class ZeekrCar:
     @property
     def sunroof_position(self):
         """Return sunroof position."""
+        return _as_int(self.climate_status.get("sunroofPos"))
+
+    # --- EC panorama roof ("EC 天幕") -------------------------------------
+    # The 001 has no openable sunroof and no rear sunshade.  Its adjustable
+    # electrochromic roof exposes its dimming state via the same
+    # `sunroofOpenStatus` / `sunroofPos` fields that other models use for an
+    # openable sunroof.  These helpers give that state a proper name.
+
+    @property
+    def ec_roof_position(self):
+        """Return EC panorama-roof dimming position (0-100)."""
+        if not self.profile.has_ec_roof:
+            return None
         return _as_int(self.climate_status.get("sunroofPos"))
 
     @property
@@ -521,6 +556,7 @@ class ZeekrCar:
     @property
     def display_state(self):
         """Return a high-level display state for dashboards."""
+        profile = self.profile
         if self.is_charging:
             return "charging"
         if self.is_plugged_in:
@@ -531,13 +567,17 @@ class ZeekrCar:
             return "trunk_open"
         if self.engine_hood_open:
             return "engine_hood_open"
-        if self.rear_sunshade_open:
+        if profile.has_rear_sunshade and self.rear_sunshade_open:
             return "rear_sunshade_open"
-        # 真天窗判断:boolean true + position > 0 双重 reality check。
-        # 某些 7X 配置 sunroofOpenStatus 是 stale 的恒为 true,但没真天窗时
-        # sunroofPos 为 0/None,这样可以过滤掉这类误报,同时保留对真有天窗
-        # 车型(高配 / 其他 zeekr 车型)的 sunroof_open 状态显示。
-        if self.sunroof_open and (self.sunroof_position or 0) > 0:
+        # 真天窗判断:只有 profile 声明有可开启天窗,且 boolean true +
+        # position > 0 双重 reality check 通过才报 sunroof_open。某些 7X
+        # 配置 sunroofOpenStatus 恒为 true 但无真天窗 (sunroofPos 为 0/None),
+        # 这条判断可过滤掉这类误报,同时保留 001 等真有天窗车型的显示。
+        if (
+            profile.has_sunroof
+            and self.sunroof_open
+            and (self.sunroof_position or 0) > 0
+        ):
             return "sunroof_open"
         if self.door_df or self.door_dr or self.door_pf or self.door_pr:
             return "door_open"
@@ -550,9 +590,12 @@ class ZeekrCar:
     @property
     def display_state_attributes(self):
         """Return dashboard-friendly status attributes."""
+        profile = self.profile
         return {
             "model_code": self.model_code,
             "model_name": self.model_name,
+            "model_profile": profile.code,
+            "model_url": profile.model_url,
             "is_charging": self.is_charging,
             "is_plugged_in": self.is_plugged_in,
             "charge_lid_open": self.charge_lid_open,
@@ -575,10 +618,16 @@ class ZeekrCar:
             "window_passenger_rear_position": self.window_pos_rp,
             "trunk_open": self.trunk_open,
             "engine_hood_open": self.engine_hood_open,
-            "sunroof_open": self.sunroof_open,
-            "sunroof_position": self.sunroof_position,
-            "rear_sunshade_open": self.rear_sunshade_open,
-            "rear_sunshade_position": self.rear_sunshade_position,
+            "sunroof_open": self.sunroof_open if profile.has_sunroof else None,
+            "sunroof_position": (
+                self.sunroof_position if profile.has_sunroof else None
+            ),
+            "rear_sunshade_open": (
+                self.rear_sunshade_open if profile.has_rear_sunshade else None
+            ),
+            "rear_sunshade_position": (
+                self.rear_sunshade_position if profile.has_rear_sunshade else None
+            ),
             "battery_level": self.charge_level,
             "range_km": self.distance_to_empty_battery,
             "charging_status": self.charging_status,

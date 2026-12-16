@@ -34,13 +34,16 @@ AUTH_MODE = {"mobile": "使用手机号验证码验证", "token": "使用token�
 
 class ZeekrConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Zeekr."""
-
     def __init__(self) -> None:
         """Initialize the zeekr config flow."""
         self.reauth = False
         self.controller: Controller | None = None
         self.mobile = None
-        self._reauth_entry_id: str | None = None
+        # NOTE: HA's ConfigFlow base class defines a read-only
+        # `_reauth_entry_id` property (derived from `context["entry_id"]`), so
+        # we must not reuse that name.  Keep our own captured id under a
+        # different attribute.
+        self._reauth_hint_entry_id: str | None = None
 
     async def async_step_user(
         self,
@@ -233,7 +236,7 @@ class ZeekrConfigFlow(ConfigFlow, domain=DOMAIN):
         # Bind to the original entry by id so reauth cannot accidentally
         # update or duplicate a different entry that happens to share the
         # same mobile number.
-        self._reauth_entry_id = self.context.get("entry_id")
+        self._reauth_hint_entry_id = self.context.get("entry_id")
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -257,8 +260,10 @@ class ZeekrConfigFlow(ConfigFlow, domain=DOMAIN):
         we never accidentally redirect reauth to a different entry that
         happens to share the same mobile.
         """
-        if self.reauth and self._reauth_entry_id:
-            entry = self.hass.config_entries.async_get_entry(self._reauth_entry_id)
+        if self.reauth and self._reauth_hint_entry_id:
+            entry = self.hass.config_entries.async_get_entry(
+                self._reauth_hint_entry_id
+            )
             if entry is not None:
                 return entry
         if not mobile:

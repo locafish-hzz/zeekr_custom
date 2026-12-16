@@ -51,6 +51,7 @@ async def async_setup_entry(
     entities = []
     for vin, car in cars.items():
         coordinator = coordinators[vin]
+        profile = car.profile
         entities.append(ZeekrCarModel(car, coordinator))
         entities.append(ZeekrCarDisplayState(car, coordinator))
         entities.append(ZeekrCarTemp(car, coordinator))
@@ -70,17 +71,23 @@ async def async_setup_entry(
         entities.append(ZeekrCarChargeCurrent(car, coordinator))
         entities.append(ZeekrCarAveragePowerConsumption(car, coordinator))
         entities.append(ZeekrCarOdometer(car, coordinator))
-        entities.append(ZeekrCarDaysToService(car, coordinator))
-        entities.append(ZeekrCarDistanceToService(car, coordinator))
+        if profile.has_service_interval:
+            entities.append(ZeekrCarDaysToService(car, coordinator))
+            entities.append(ZeekrCarDistanceToService(car, coordinator))
         entities.append(ZeekrCarLowVoltageBatteryVoltage(car, coordinator))
         entities.append(ZeekrCarAverageSpeed(car, coordinator))
         entities.append(ZeekrCarTripMeter2(car, coordinator))
-        entities.append(ZeekrCarSunroofPosition(car, coordinator))
-        entities.append(ZeekrCarRearSunshadePosition(car, coordinator))
+        # The panoramic 7X glass roof has no openable sunroof; only create
+        # these entities for models whose profile declares them.
+        if profile.has_sunroof:
+            entities.append(ZeekrCarSunroofPosition(car, coordinator))
+        if profile.has_rear_sunshade:
+            entities.append(ZeekrCarRearSunshadePosition(car, coordinator))
         entities.append(ZeekrCarDriverSeatHeating(car, coordinator))
         entities.append(ZeekrCarPassengerSeatHeating(car, coordinator))
-        entities.append(ZeekrCarDriverSeatVentilation(car, coordinator))
-        entities.append(ZeekrCarPassengerSeatVentilation(car, coordinator))
+        if profile.has_seat_ventilation:
+            entities.append(ZeekrCarDriverSeatVentilation(car, coordinator))
+            entities.append(ZeekrCarPassengerSeatVentilation(car, coordinator))
     async_add_entities(entities, update_before_add=True)
 
 

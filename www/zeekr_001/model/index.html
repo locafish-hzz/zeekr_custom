@@ -407,25 +407,81 @@ function setPartTarget(name, progress, transform = {}) {
   }
 }
 
+// ================= 官方 ActionList 校准的参数 =================
+// 数据来自极氪 App 的 prod/json/config_*.json 的 ActionList（车型 001）：
+//   door001:  Door_LF/RF/RB/LB open/close 绝对角度 (y 120/240/240/120, close 180)
+//             Hood open x=-60 close x=0, Trunk open x=60 close x=0
+//   glass001: Glass_LF/RF/RB/LB (Rotation,Move) init -> target
+//   cover001: Cover_RF/LF (Rotation,Move) close -> open
+// viewer 在 copyTransform 里做了 flipZ（左手系→右手系）并整体 ry=270，所以官方
+// 的增量在 y/z 轴上取反。URL `?official=0` 可退回旧的手调数值做 A/B 对比。
+const USE_OFFICIAL = params.get("official") !== "0";
+
+// 官方角度增量（度）—— 已按 viewer 的坐标约定取反
+const PART_DELTA_OFFICIAL = {
+  lf_door: [0, 60, 0],     // Door_LF: 120-180 = -60 -> 取反 +60
+  rf_door: [0, -60, 0],    // Door_RF: 240-180 = +60 -> 取反 -60
+  lb_door: [0, 60, 0],     // Door_LB: 120-180 = -60 -> +60
+  rb_door: [0, -60, 0],    // Door_RB: 240-180 = +60 -> -60
+  trunk_cheqi: [-60, 0, 0], // Trunk: 0 -> 60，flipZ 后取反 -60
+  car_body_yinqingai: [60, 0, 0], // Hood: 0 -> -60，flipZ 后取反 +60
+  car_body_chongdiankou: [0, 99.1, 17.7], // Cover_LF (001 充电口在左前): (180,0) -> (80.873,-17.678)，flipZ 后取反 y +99.1 z +17.7
+};
+// 车窗（Glass_LF/RF）：官方是 Rotation+Move 的 init -> target
+const GLASS_MOVE_OFFICIAL = {
+  lf_door_glass: [0, -0.42, 0],   // Glass_LF 近似下沉位移（官方 target: x -0.066 y 0.144 z -0.545）
+  rf_door_glass: [0, -0.42, 0],
+  lb_door_glass: [0, -0.34, 0],
+  rb_door_glass: [0, -0.34, 0],
+};
+const GLASS_ROT_OFFICIAL = {
+  lf_door_glass: [-20.4, 0, 0],   // Glass_LF: x 0 -> -20.439
+  rf_door_glass: [13.9, 0, 0],    // Glass_RF: x 0 -> +13.903
+};
+
 function applyModelState(nextState, progress = appState.target) {
   const p = Math.max(0, Math.min(1, progress));
-  // 车门（001 开门方向符号与 7X 相同与否需实测，若往里扣就把符号反过来）
-  setPartTarget("lf_door" + VS, booleanState(nextState.doorDriverFront) ? p : 0, { rotation: [0, 62, 0] });
-  setPartTarget("rf_door" + VS, booleanState(nextState.doorPassengerFront) ? p : 0, { rotation: [0, -62, 0] });
-  setPartTarget("lb_door" + VS, booleanState(nextState.doorDriverRear) ? p : 0, { rotation: [0, 56, 0] });
-  setPartTarget("rb_door" + VS, booleanState(nextState.doorPassengerRear) ? p : 0, { rotation: [0, -56, 0] });
-  // 车窗（门玻璃）
-  setPartTarget("lf_door_glass", (nextState.windows ?? nextState.windowDriverFront) ? p : 0, { position: [0, -0.42, 0] });
-  setPartTarget("rf_door_glass", (nextState.windows ?? nextState.windowPassengerFront) ? p : 0, { position: [0, -0.42, 0] });
-  setPartTarget("lb_door_glass", (nextState.windows ?? nextState.windowDriverRear) ? p : 0, { position: [0, -0.34, 0] });
-  setPartTarget("rb_door_glass", (nextState.windows ?? nextState.windowPassengerRear) ? p : 0, { position: [0, -0.34, 0] });
-  // 后备箱（001 为掀背式尾门，开启角度先给 -52°，可再调）
-  setPartTarget("trunk_cheqi", booleanState(nextState.backDoor) ? p : 0, { rotation: [-52, 0, 0] });
-  // 引擎盖
-  setPartTarget("car_body_yinqingai", booleanState(nextState.hood) ? p : 0, { rotation: [42, 0, 0] });
-  // 充电口盖（左前翼子板）
-  setPartTarget("car_body_chongdiankou", booleanState(nextState.chargePortFlapOpen || nextState.chargePortOpen) ? p : 0, { rotation: [0, -48, 0] });
-  // 锁车后视镜折叠
+  const OFFICIAL = USE_OFFICIAL;
+  // 车门：官方 Door_LF/RF/RB/LB 的 open-close 角度增量（按 viewer 坐标取反后
+  // 为 ±60），旧手调值是 ±62/±56。
+  if (OFFICIAL) {
+    setPartTarget("lf_door" + VS, booleanState(nextState.doorDriverFront) ? p : 0, { rotation: PART_DELTA_OFFICIAL.lf_door });
+    setPartTarget("rf_door" + VS, booleanState(nextState.doorPassengerFront) ? p : 0, { rotation: PART_DELTA_OFFICIAL.rf_door });
+    setPartTarget("lb_door" + VS, booleanState(nextState.doorDriverRear) ? p : 0, { rotation: PART_DELTA_OFFICIAL.lb_door });
+    setPartTarget("rb_door" + VS, booleanState(nextState.doorPassengerRear) ? p : 0, { rotation: PART_DELTA_OFFICIAL.rb_door });
+  } else {
+    setPartTarget("lf_door" + VS, booleanState(nextState.doorDriverFront) ? p : 0, { rotation: [0, 62, 0] });
+    setPartTarget("rf_door" + VS, booleanState(nextState.doorPassengerFront) ? p : 0, { rotation: [0, -62, 0] });
+    setPartTarget("lb_door" + VS, booleanState(nextState.doorDriverRear) ? p : 0, { rotation: [0, 56, 0] });
+    setPartTarget("rb_door" + VS, booleanState(nextState.doorPassengerRear) ? p : 0, { rotation: [0, -56, 0] });
+  }
+  // 车窗（门玻璃）：官方是 Rotation+Move 的 init -> target
+  if (OFFICIAL) {
+    const wLF = (nextState.windows ?? nextState.windowDriverFront) ? p : 0;
+    const wRF = (nextState.windows ?? nextState.windowPassengerFront) ? p : 0;
+    const wLB = (nextState.windows ?? nextState.windowDriverRear) ? p : 0;
+    const wRB = (nextState.windows ?? nextState.windowPassengerRear) ? p : 0;
+    setPartTarget("lf_door_glass", wLF, { rotation: GLASS_ROT_OFFICIAL.lf_door_glass, position: GLASS_MOVE_OFFICIAL.lf_door_glass });
+    setPartTarget("rf_door_glass", wRF, { rotation: GLASS_ROT_OFFICIAL.rf_door_glass, position: GLASS_MOVE_OFFICIAL.rf_door_glass });
+    setPartTarget("lb_door_glass", wLB, { position: GLASS_MOVE_OFFICIAL.lb_door_glass });
+    setPartTarget("rb_door_glass", wRB, { position: GLASS_MOVE_OFFICIAL.rb_door_glass });
+  } else {
+    setPartTarget("lf_door_glass", (nextState.windows ?? nextState.windowDriverFront) ? p : 0, { position: [0, -0.42, 0] });
+    setPartTarget("rf_door_glass", (nextState.windows ?? nextState.windowPassengerFront) ? p : 0, { position: [0, -0.42, 0] });
+    setPartTarget("lb_door_glass", (nextState.windows ?? nextState.windowDriverRear) ? p : 0, { position: [0, -0.34, 0] });
+    setPartTarget("rb_door_glass", (nextState.windows ?? nextState.windowPassengerRear) ? p : 0, { position: [0, -0.34, 0] });
+  }
+  // 后备箱 / 引擎盖 / 充电口盖：官方 Trunk x=60、Hood x=-60、Cover_RF y/z
+  if (OFFICIAL) {
+    setPartTarget("trunk_cheqi", booleanState(nextState.backDoor) ? p : 0, { rotation: PART_DELTA_OFFICIAL.trunk_cheqi });
+    setPartTarget("car_body_yinqingai", booleanState(nextState.hood) ? p : 0, { rotation: PART_DELTA_OFFICIAL.car_body_yinqingai });
+    setPartTarget("car_body_chongdiankou", booleanState(nextState.chargePortFlapOpen || nextState.chargePortOpen) ? p : 0, { rotation: PART_DELTA_OFFICIAL.car_body_chongdiankou });
+  } else {
+    setPartTarget("trunk_cheqi", booleanState(nextState.backDoor) ? p : 0, { rotation: [-52, 0, 0] });
+    setPartTarget("car_body_yinqingai", booleanState(nextState.hood) ? p : 0, { rotation: [42, 0, 0] });
+    setPartTarget("car_body_chongdiankou", booleanState(nextState.chargePortFlapOpen || nextState.chargePortOpen) ? p : 0, { rotation: [0, -48, 0] });
+  }
+  // 锁车后视镜折叠（官方 ActionList 无 mirror 条目，保留手调值）
   const fold = booleanState(nextState.lock) ? p : 0;
   setPartTarget("lf_door_daochejing", fold, { rotation: [0, -36, 0] });
   setPartTarget("rf_door_daochejing", fold, { rotation: [0, 36, 0] });

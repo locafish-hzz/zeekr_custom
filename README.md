@@ -1,14 +1,41 @@
 # Zeekr Custom Integration
 
-Home Assistant custom integration for Zeekr vehicles, with extended support for the **Zeekr 7X** (panoramic glass roof + electric sunshade).
+Home Assistant custom integration for Zeekr vehicles, with model-aware support
+for the **Zeekr 7X** and the **Zeekr 001**.
 
-Cloud-polling, read-only — exposes vehicle telemetry (range, SOC, tire pressure/temperature, doors, charging state, …) and a 3D dashboard card with live state animation.
+Cloud-polling, read-only — exposes vehicle telemetry (range, SOC, tire
+pressure/temperature, doors, charging state, …) and a 3D dashboard card with
+live state animation.
 
-> ⚠️ Read-only at the moment. No remote commands (lock/unlock, start/stop charging, climate). The integration only reads from the Zeekr cloud.
+> ⚠️ Read-only. No remote commands (lock/unlock, start/stop charging, climate).
+> The integration only reads from the Zeekr cloud.
+
+> **Fork notice** — this project is a fork of
+> [invoker-karl/zeekr_custom](https://github.com/invoker-karl/zeekr_custom).
+> It adds Zeekr 001 support (model-aware entity profiles, the 001 3D viewer,
+> the `zeekr_custom.reload_model` service, …). See
+> [`CHANGELOG.md`](CHANGELOG.md) for the full list of changes.
 
 ---
 
 ## Features
+
+**Model-aware entities**
+
+Each vehicle is assigned a capability profile from its `appModelCode`
+(`zeekr_api/vehicle_profile.py`).  Features a car does not have (e.g. an
+openable sunroof, a rear sunshade, seat ventilation) simply do not produce
+entities, so the entity list stays clean and nothing stays permanently
+`unknown`.
+
+| Model code | Name | sunroof | rear sunshade | EC roof | old platform |
+|---|---|---|---|---|---|
+| `CX1E` | Zeekr 7X | no (fixed panoramic roof) | yes | no | no |
+| `DC1E` | Zeekr 001 | no | no | yes (optional) | no |
+| `001`* | Zeekr 001 | no | no | yes | yes |
+| unknown | — | yes | yes | — | no (safe default) |
+
+\* legacy dataset aliases `00124` / `00125` / `00126` / `00126_new`.
 
 **Sensors**
 - State of charge (%), range (km), total odometer (km), average consumption (kWh/100km)
@@ -17,19 +44,28 @@ Cloud-polling, read-only — exposes vehicle telemetry (range, SOC, tire pressur
 - Charging voltage / current / state / time-to-full
 - 12V battery voltage
 - Service-due remaining days & distance
-- Trip distance, sunroof/sunshade position
+- Trip distance
 
 **Binary sensors**
 - Lock state
 - 4 doors (individual + aggregate)
 - 4 windows (individual + aggregate)
-- Sunroof, rear sunshade, trunk, hood, charging plug
-- Defrost, steering wheel heating, engine running
+- Trunk, hood, charging plug, engine running
+- Model-specific: sunroof, rear sunshade, defrost, steering wheel heating
+- Equipment-dependent: steering wheel heating, seat ventilation
+
+The `model` sensor shows `"<name>（<code>）"`, e.g. `Zeekr 001（DC1E）`.
 
 **3D Lovelace card**
 - Live state animation: doors / hood / trunk open, mirrors fold on lock, charge port flap
 - Custom Three.js + GLB renderer, no external dependencies
+- Auto-selected viewer by vehicle profile (`model_url`), 7X and 001 supported
 - Auto cache-busting (no need to bump URL versions when updating)
+
+**Service: `zeekr_custom.reload_model`**
+- Hard-reloads every 3D card's viewer iframe (bypasses HTTP cache). Run it after
+  replacing a GLB or the viewer's `index.html` — no HA restart or browser reload
+  required.
 
 **Sample dashboard**
 - 3-column sections layout: KPI + status + SOC trend / 3D model + 4-tire health / cabin & maintenance + conditional charging info
@@ -41,7 +77,7 @@ Cloud-polling, read-only — exposes vehicle telemetry (range, SOC, tire pressur
 ### Via HACS (recommended)
 
 1. HACS → Integrations → ⋮ → Custom repositories
-2. Add `https://github.com/invoker-karl/zeekr_custom` as type **Integration**
+2. Add `https://github.com/locafish-hzz/zeekr_custom` as type **Integration**
 3. Install **Zeekr Custom Integration**
 4. Restart Home Assistant
 
@@ -53,13 +89,15 @@ Copy the integration files into `/config/custom_components/zeekr_custom/`:
 __init__.py        base.py            binary_sensor.py
 config_flow.py     const.py           coordinator.py
 cover.py           manifest.json      sensor.py
-translations/      zeekr_api/
+services.py        services.yaml      translations/
+zeekr_api/         brand/
 ```
 
-Copy the dashboard assets into `/config/www/zeekr_7x/`:
+Copy the dashboard assets into `/config/www/`:
 
 ```
-model/             zeekr-3d-card.js
+www/zeekr_7x/      model/ + zeekr-3d-card.js
+www/zeekr_001/     model/ + zeekr-3d-card.js   (needs a zeekr_001.glb, see below)
 ```
 
 Restart Home Assistant.
@@ -71,7 +109,8 @@ Restart Home Assistant.
 1. **Settings → Devices & services → Add integration → "Zeekr"**
 2. Enter your Zeekr account phone number, request SMS code, enter the code
 
-The integration creates one device per vehicle. Entities are named after the vehicle's VIN slug, e.g. `binary_sensor.<vin_slug>_lock`.
+The integration creates one device per vehicle. Entities are named after the
+vehicle's VIN slug, e.g. `binary_sensor.<vin_slug>_lock`.
 
 ---
 
@@ -81,16 +120,31 @@ The integration creates one device per vehicle. Entities are named after the veh
 
 **Settings → Dashboards → Resources → Add**:
 
-- URL: `/local/zeekr_7x/zeekr-3d-card.js`
-- Type: JavaScript module
+- 7X viewer & card: `/local/zeekr_7x/zeekr-3d-card.js`
+- 001 viewer & card: `/local/zeekr_001/zeekr-3d-card.js`
+
+Type: **JavaScript module**.
+
+The card resolves the viewer from the entity's `model_url` attribute
+automatically, so a single card definition works for both models:
+
+```yaml
+type: custom:zeekr-3d-card
+entity: sensor.<vin_slug>_display_state
+# optional: url: /local/zeekr_001/model/index.html
+```
 
 ### 2. Find your VIN slug
 
-**Developer Tools → States** → search for `binary_sensor.` and look for one of the integration's entities, e.g. `binary_sensor.xiang_xxxxxx_xxxxxxxxxxxxxxxxx_lock`. The middle part (`xiang_xxxxxx_xxxxxxxxxxxxxxxxx`) is your VIN slug.
+**Developer Tools → States** → search for `binary_sensor.` and look for one of
+the integration's entities, e.g. `binary_sensor.xiang_xxxxxx_xxxxxxxxxxxxxxxxx_lock`.
+The middle part (`xiang_xxxxxx_xxxxxxxxxxxxxxxxx`) is your VIN slug.
 
 ### 3. Render the dashboard template with your VIN slug
 
-Open `docs/lovelace_zeekr_7x_dashboard_template.yaml` in any text editor and **find-and-replace** all occurrences of `<YOUR_VIN_SLUG>` (33 places) with your VIN slug. Save as a new file (e.g. `my_dashboard.yaml`).
+Open `docs/lovelace_zeekr_7x_dashboard_template.yaml` in any text editor and
+**find-and-replace** all occurrences of `<YOUR_VIN_SLUG>` (33 places) with your
+VIN slug. Save as a new file (e.g. `my_dashboard.yaml`).
 
 PowerShell one-liner:
 ```powershell
@@ -101,7 +155,8 @@ PowerShell one-liner:
 
 ### 4. Paste into Home Assistant
 
-**Settings → Dashboards → New dashboard → ⋮ → Take control → ⋮ → Raw configuration editor** → paste the rendered yaml → Save → Ctrl+Shift+R.
+**Settings → Dashboards → New dashboard → ⋮ → Take control → ⋮ → Raw
+configuration editor** → paste the rendered yaml → Save → Ctrl+Shift+R.
 
 ---
 
@@ -119,54 +174,48 @@ The dashboard template uses these HACS frontend cards (all popular):
 
 ```
 zeekr_custom/
-├── __init__.py            integration entry, device registry
-├── config_flow.py         SMS login / token refresh
-├── coordinator.py         data update coordinator (60s polling)
+├── __init__.py            integration entry, devices, service wiring
+├── config_flow.py         SMS login / token login / options / reauth
+├── coordinator.py         data update coordinator (default 30s polling)
 ├── const.py               PLATFORMS = sensor + binary_sensor
 ├── manifest.json          integration metadata
+├── services.py            zeekr_custom.reload_model service
+├── services.yaml          service description
 ├── sensor.py / binary_sensor.py / cover.py    entity platforms
 ├── base.py                ZeekrCarEntity base class
 ├── translations/zh-Hans.json   Chinese strings
+├── brand/                 integration icons/logos
 ├── zeekr_api/
 │   ├── controller.py      auth scheduling
 │   ├── client_old.py      legacy models  (HMAC-SHA1)
 │   ├── client_new.py      new models     (HMAC-SHA256 + AES-CBC X-VIN)
 │   ├── client_main.py     main account auth
-│   └── car.py             Car data model
-└── www/zeekr_7x/
-    ├── model/             Three.js + GLB 3D viewer
-    │   ├── index.html
-    │   ├── zeekr_7x.glb
-    │   └── vendor/        three.module.js + GLTFLoader + OrbitControls
-    └── zeekr-3d-card.js   Lovelace iframe wrapper card
+│   ├── car.py             Car data model
+│   └── vehicle_profile.py model capability profiles (7X/001/…)
+├── docs/                  usage notes, dashboard template, designs
+└── www/
+    ├── zeekr_7x/
+    │   ├── model/         Three.js + GLB 3D viewer (index.html, zeekr_7x.glb)
+    │   └── zeekr-3d-card.js   Lovelace iframe wrapper card
+    └── zeekr_001/
+        ├── model/         001 viewer (needs zeekr_001.glb)
+        └── zeekr-3d-card.js
 ```
 
 ---
 
 ## Vehicle compatibility
 
-The reverse-engineered API client supports both old and new Zeekr cloud platforms. Tested on:
+The reverse-engineered API client supports both old and new Zeekr cloud
+platforms. Tested on:
 
-- ✅ Zeekr 7X (new platform, panoramic glass roof variant)
-- ✅ Zeekr 001 (old platform) — model-aware profiles gate the entity set to
-  what the car actually exposes and ship a dedicated 001 3D viewer
-
-## Model-aware entities
-
-Each vehicle is assigned a capability profile from its `appModelCode`
-(`zeekr_api/vehicle_profile.py`).  Features a car does not have (e.g. an
-openable sunroof, a rear sunshade, seat ventilation) simply do not produce
-entities, so the entity list stays clean and nothing stays permanently
-`unknown`.
+- ✅ Zeekr 7X (`CX1E`, new platform, panoramic glass roof variant)
+- ✅ Zeekr 001 (`DC1E`, new platform client) — model-aware profiles gate the
+  entity set to what the car actually exposes and ship a dedicated 001 viewer
 
 See [`docs/zeekr_001_support.md`](docs/zeekr_001_support.md) for the 001
-details, along with how to export the 001 GLB from a Laya3D scene.
-
-## 3D card
-
-`zeekr-3d-card.js` picks the right viewer automatically based on the vehicle's
-`model_name` attribute (7X → `/local/zeekr_7x`, 001 → `/local/zeekr_001`).
-An explicit `url:` in the card config still overrides it.
+details (profile flags, the EC panorama roof, lock/plug quirks) and how to
+export the 001 GLB from a Laya3D scene.
 
 ---
 
@@ -175,6 +224,7 @@ An explicit `url:` in the card config still overrides it.
 - Reverse-engineered from the Zeekr Life iOS app
 - Based on Three.js for 3D rendering, GLB model converted from app's local assets
 - Inspired by similar HACS integrations: tesla_custom, kia_uvo
+- Original project: [invoker-karl/zeekr_custom](https://github.com/invoker-karl/zeekr_custom)
 
 ---
 

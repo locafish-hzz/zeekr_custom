@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+> This fork is maintained at [locafish-hzz/zeekr_custom](https://github.com/locafish-hzz/zeekr_custom),
+> forked from [invoker-karl/zeekr_custom](https://github.com/invoker-karl/zeekr_custom).
 
 ### Added
 
@@ -106,6 +109,6 @@ Initial public release of `zeekr_custom` for Home Assistant.
 - Read-only at this version. No remote commands (lock/unlock, climate,
   charge start/stop) are implemented yet.
 
-[Unreleased]: https://github.com/invoker-karl/zeekr_custom/compare/v0.0.1...HEAD
-[0.0.1]: https://github.com/invoker-karl/zeekr_custom/releases/tag/v0.0.1
+[Unreleased]: https://github.com/locafish-hzz/zeekr_custom/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/locafish-hzz/zeekr_custom/releases/tag/v0.0.1
 

@@ -189,9 +189,6 @@ const appState = { current: 0, target: 0, idleT: 0 };
 const lampLogic = { prev: {}, throttle: 0, lamps: [], headMeshes: [], tailMeshes: [] };
 const chargeChipState = { lastHtml: "", created: false, display: "none", left: "", top: "", width: "", height: "", transform: "", chargePortFlapOpen: false, projected: false };
 
-// Build the chip row before the model arrives so status chips are visible
-// even while the GLB is still downloading.
-setupChips();
 
 function mountScene() {
   scene = new THREE.Scene();
@@ -232,6 +229,8 @@ function mountScene() {
   scene.add(topLight);
   buildGround();
   buildContactShadowOverlay();
+  // 在这里调用（mountScene 由文末 loadOriginalModel 调用，此时 chipEls 等已初始化）
+  setupChips();
 }
 
 function displayCameraFor(mode) {
@@ -349,8 +348,14 @@ function repivotDoor(root, name) {
   parts.forEach(o => box.expandByObject(o));
   if (box.isEmpty()) return null;
   const center = box.getCenter(new THREE.Vector3());
-  // ry=270 车头朝 +X：铰链前缘 = 联合包围盒 x 最大侧
-  const hingeWorld = new THREE.Vector3(box.max.x, center.y, center.z);
+  // 实测（GLB 世界坐标）：未镜像时前灯 -X、镜像后（默认 mirror）车头 +X。
+  // 铰链（前缘）在车头一侧 → 随镜像状态切换 min/max。?hinge=max/min 可手动指定。
+  const mirrorOn = params.get("mirror") !== "0";
+  const hingeParam = params.get("hinge");
+  const hingeX = hingeParam === "max" ? box.max.x
+              : hingeParam === "min" ? box.min.x
+              : (mirrorOn ? box.max.x : box.min.x);
+  const hingeWorld = new THREE.Vector3(hingeX, center.y, center.z);
   const parent = parts[0].parent;
   const pivot = new THREE.Group();
   pivot.name = prefix + '_pivot';
@@ -416,13 +421,14 @@ function setPartTarget(name, progress, transform = {}) {
 // viewer 在 copyTransform 里做了 flipZ（左手系→右手系）并整体 ry=270，所以官方
 // 的增量在 y/z 轴上取反。URL `?official=0` 可退回旧的手调数值做 A/B 对比。
 const USE_OFFICIAL = params.get("official") !== "0";
+const DOOR_SIGN = params.get("door") === "pos" ? 1 : -1; // 不勾 flipZ 导出的 GLB 需要取反
 
 // 官方角度增量（度）—— 已按 viewer 的坐标约定取反
 const PART_DELTA_OFFICIAL = {
-  lf_door: [0, 60, 0],     // Door_LF: 120-180 = -60 -> 取反 +60
-  rf_door: [0, -60, 0],    // Door_RF: 240-180 = +60 -> 取反 -60
-  lb_door: [0, 60, 0],     // Door_LB: 120-180 = -60 -> +60
-  rb_door: [0, -60, 0],    // Door_RB: 240-180 = +60 -> -60
+  lf_door: [0, DOOR_SIGN * -60, 0],   // Door_LF: 120-180 = -60
+  rf_door: [0, DOOR_SIGN * 60, 0],    // Door_RF: 240-180 = +60
+  lb_door: [0, DOOR_SIGN * -60, 0],   // Door_LB: 120-180 = -60
+  rb_door: [0, DOOR_SIGN * 60, 0],    // Door_RB: 240-180 = +60
   trunk_cheqi: [-60, 0, 0], // Trunk: 0 -> 60，flipZ 后取反 -60
   car_body_yinqingai: [60, 0, 0], // Hood: 0 -> -60，flipZ 后取反 +60
   car_body_chongdiankou: [0, 99.1, 17.7], // Cover_LF (001 充电口在左前): (180,0) -> (80.873,-17.678)，flipZ 后取反 y +99.1 z +17.7
@@ -821,9 +827,16 @@ function loadOriginalModel() {
     loader.load(paths[i], (gltf) => {
       const sceneRoot = gltf.scene || gltf.scenes[0];
       // 车头朝向：实测 ry=270 与极氪app一致（noflip版GLB）
-      const ryDeg = Number(params.get("ry") || "270");
+      // 朝向：实时状态（无 display）默认 ry=0，display 展示模式默认 ry=270（与 displayCameraFor 配套）
+      const ryDeg = Number(params.get("ry") || (displayMode ? "270" : "0"));
       baseRy = ryDeg * Math.PI / 180; // 赋值给模块级变量
       sceneRoot.rotation.y = baseRy;
+      // 左右镜像修正：车头朝 -X 时“横向”是 Z 轴；若模型整体左右反了，
+      // 用 ?mirror=1 额外对 Z 取反（默认不翻转）。
+      // 镜像修正：默认对 X 取反（前后镜像）——?mirror=z 走 z 轴，?mirror=0 关闭
+      const mirrorMode = params.get("mirror") || "0";
+      if (mirrorMode === "x") sceneRoot.scale.x = -sceneRoot.scale.x;
+      else if (mirrorMode === "z" || mirrorMode === "1") sceneRoot.scale.z = -sceneRoot.scale.z;
       scene.add(sceneRoot);
       modelRoot = sceneRoot;
       // 摘除展厅地台 car_Plane（否则包围盒以地台为底，车身悬空）
@@ -832,6 +845,21 @@ function loadOriginalModel() {
       // 隐藏 WG 自带刹车盘/轮盖(Tire prefab 只含轮辐,轮胎用 WG 的 hub_luntai_A 保留)
       // 藏刹车盘但保留红色四活塞卡钳(_red件)
       sceneRoot.traverse(o => { if ((/^hub_shachepan|^Cylinder002|^Cube001/.test(o.name)) && !/_red/i.test(o.name)) o.visible = false; });
+      // ?geoflip=1：抵消 GLB 的镜像（等价于导出时不勾 flipZ）——把每个
+      // 几何的 z 取反 + 翻转三角形绕序 + 法线 z 取反。
+      if (params.get("geoflip") === "1") {
+        sceneRoot.traverse(o => {
+          if (!o.isMesh || !o.geometry) return;
+          const g = o.geometry;
+          const pos = g.getAttribute("position");
+          if (pos) { for (let i=2;i<pos.array.length;i+=3) pos.array[i] = -pos.array[i]; pos.needsUpdate = true; }
+          const nm = g.getAttribute("normal");
+          if (nm) { for (let i=2;i<nm.array.length;i+=3) nm.array[i] = -nm.array[i]; nm.needsUpdate = true; }
+          const idx = g.index;
+          if (idx) { for (let i=0;i<idx.array.length;i+=3) { const t=idx.array[i+1]; idx.array[i+1]=idx.array[i+2]; idx.array[i+2]=t; } idx.needsUpdate = true; }
+          g.computeBoundingBox(); g.computeBoundingSphere();
+        });
+      }
       setupMovableParts(sceneRoot);
       if (displayMode) applyModelState(displayState(), 1);
       setupWheelVariant(sceneRoot);

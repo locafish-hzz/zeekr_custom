@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -6,7 +6,7 @@
 <title>极氪 001 模型</title>
 <output id="modelName" style="display:none">极氪 001</output>
 <style>
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#f7f9fc 0%,#edf1f7 52%,#e6ebf3 100%);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dbe7f0 url("./scene_bg.webp") center 22% / cover no-repeat;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
   #hud{position:fixed;top:14px;left:16px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
   #modelName{display:block!important;color:#202938;font-size:20px;font-weight:650;letter-spacing:0;line-height:1.2;}
@@ -16,7 +16,7 @@
   .dot{width:8px;height:8px;border-radius:999px;background:#d0d5dd;display:inline-block;flex:0 0 auto;}
   .dot.on{background:#12b76a;box-shadow:0 0 0 4px rgba(18,183,106,0.14);}
   .dot.warn{background:#f79009;box-shadow:0 0 0 4px rgba(247,144,9,0.14);}
-  #backdrop{position:fixed;inset:auto 0 0 0;height:190px;z-index:1;pointer-events:none;}
+  #backdrop{display:none!important;position:fixed;inset:auto 0 0 0;height:190px;z-index:1;pointer-events:none;}
   #backdrop::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 0%,rgba(255,255,255,0.88) 0%,rgba(244,247,251,0.96) 46%,rgba(231,237,245,0.98) 100%);}
   #backdrop::after{content:"";position:absolute;left:calc(50% + var(--shift-x, 0px) - 260px);right:auto;bottom:20px;width:520px;height:74px;background:radial-gradient(50% 50% at 50% 50%,rgba(31,41,55,0.24),rgba(31,41,55,0) 70%);filter:blur(6px);}
   @media (max-width: 720px){
@@ -150,6 +150,9 @@ function mergeState(input) {
 const params = new URLSearchParams(window.location.search);
 const displayMode = params.get("display");
 const displayProgressOverride = params.get("progress");
+// v21: default keeps the materials exported in the GLB (original paint colour,
+// glass, lights, interior).  ?restyle=1 re-enables the old hard-coded red look.
+const RESTYLE = params.get("restyle") === "1";
 function isDisplayMode() { return Boolean(displayMode); }
 function displayProgress() {
   if (displayProgressOverride !== null && displayProgressOverride !== undefined && displayProgressOverride !== "") {
@@ -198,7 +201,7 @@ function mountScene() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22; // 提亮(红车吸光,原0.98偏暗)
+  renderer.toneMappingExposure = 1.0;
   controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
@@ -210,27 +213,78 @@ function mountScene() {
   const cameraPos = displayCameraFor(displayMode);
   camera.position.set(cameraPos.x, cameraPos.y, cameraPos.z);
   controls.target.set(0, 0.78, 0);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x46505e, 1.15));
-  const key = new THREE.DirectionalLight(0xffffff, 3.1);
+  if (!displayMode) {
+    // v22 app default scene framing: pan view slightly so the car is centred
+    // in the 16:9 frame and stays clear of the left chip column.
+    camera.position.x += 0.2;
+    camera.position.z -= 0.23;
+    controls.target.x = 0.2;
+    controls.target.z = -0.23;
+  }
+  // v21: flatter, brighter key/fill balance so the imported Laya PBR
+  // materials show their real (light) colours instead of red-showroom contrast.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x46505e, 1.2));
+  const key = new THREE.DirectionalLight(0xffffff, 0.8);
   key.position.set(5.6, 9.2, -6.2);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xdfe8ff, 1.35);
+  const rim = new THREE.DirectionalLight(0xdfe8ff, 0.4);
   rim.position.set(-6.4, 5.2, 6.6);
   scene.add(rim);
-  const softFront = new THREE.DirectionalLight(0xffffff, 0.7);
+  const softFront = new THREE.DirectionalLight(0xffffff, 0.2);
   softFront.position.set(0, 3.2, -8.4);
   scene.add(softFront);
-  const softBack = new THREE.DirectionalLight(0xffffff, 0.55);
+  const softBack = new THREE.DirectionalLight(0xffffff, 0.2);
   softBack.position.set(0, 3.6, 8.2);
   scene.add(softBack);
   // 顶光:部分件(noflip绕序反)法线朝下,垂直向下的光直接命中,救活引擎盖/车顶等水平面
-  const topLight = new THREE.DirectionalLight(0xffffff, 1.6);
+  const topLight = new THREE.DirectionalLight(0xffffff, 0.5);
   topLight.position.set(0, 14, 0.01);
   scene.add(topLight);
-  buildGround();
+  buildSkyEnvironment(renderer);
   buildContactShadowOverlay();
   // 在这里调用（mountScene 由文末 loadOriginalModel 调用，此时 chipEls 等已初始化）
   setupChips();
+}
+
+// v21: synthetic equirectangular sky used only as an environment map for
+// metallic paint/clearcoat/chrome reflections.  It is not drawn as background
+// (v22 scene uses the official app loading/bg.png via CSS).  PMREMGenerator converts it to the
+// prefiltered mip chain expected by MeshStandard/Physical materials.
+function buildSkyEnvironment(renderer) {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    const g = c.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 0, c.height);
+    grad.addColorStop(0, "#5cb3ec");
+    grad.addColorStop(0.40, "#b9e3ff");
+    grad.addColorStop(0.50, "#f7fcff");
+    grad.addColorStop(0.58, "#d5e7f3");
+    grad.addColorStop(1, "#7d98ab");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, c.width, c.height);
+    // Soft sun/key-light highlight (gives metal a highlight rather than a flat sky).
+    const blob = g.createRadialGradient(155, 66, 4, 155, 66, 92);
+    blob.addColorStop(0, "rgba(255,255,255,0.96)");
+    blob.addColorStop(0.35, "rgba(255,255,255,0.55)");
+    blob.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = blob;
+    g.fillRect(0, 0, c.width, c.height);
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const env = pmrem.fromEquirectangular(tex).texture;
+    scene.environment = env;
+    scene.environmentIntensity = 0.25;
+    scene.userData.skyEnv = env;
+    tex.dispose();
+    pmrem.dispose();
+  } catch (e) {
+    console.warn("[sky-env] failed", e);
+  }
 }
 
 function displayCameraFor(mode) {
@@ -241,7 +295,9 @@ function displayCameraFor(mode) {
     case "windows_open": return { x: 4.75, y: 2.25, z: -4.75 };
     case "hood_open":  return { x: 3.15, y: 2.15, z: -4.95 };
     case "mirror_fold":return { x: 4.7, y: 2.1, z: -4.3 };
-    default:           return { x: -4.6, y: 2.35, z: -5.2 }; // 左前3/4视角，与极氪app一致
+    // v22 app default scene: azimuth 229.24° (official MotionList["001"].rotationYAxis),
+    // horizontal radius 6.94, target still (0,0.78,0) for the viewer's fitModel coordinates.
+    default:           return { x: -5.257, y: 2.2, z: -4.531 };
   }
 }
 
@@ -263,7 +319,7 @@ function buildGround() {
 
 function buildContactShadowOverlay() {
   const tex = makeContactShadowTexture();
-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.42, depthWrite: false });
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.30, depthWrite: false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 3.0), mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(0, 0.018, 0.05);
@@ -637,6 +693,40 @@ function shouldSkipMeshMaterial(meshName, materialName) {
   return false;
 }
 
+// v21 default: keep the exported Laya material colours/maps, but apply a few
+// renderer-side calibration tweaks (our synthetic sky + Three PBR lighting are
+// not identical to Laya's own shader/lighting).
+function tuneImportedMaterials(o) {
+  if (!o.isMesh) return;
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  mats.forEach((m) => {
+    if (!m || m.userData.__tuned) return;
+    if (m.isMeshPhysicalMaterial && m.clearcoat > 0.5) {
+      // carpaintURP paint: satin base + subtle clear coat (matches Laya view)
+      m.metalness = 0.04;
+      m.roughness = 0.55;
+      m.clearcoat = 0.18;
+      m.clearcoatRoughness = 0.25;
+      m.envMapIntensity = 0.5;
+    } else if (m.transparent) {
+      // Glass/transparent lenses: the Laya build renders them dark, not sky-blue.
+      m.metalness = 0.0;
+      m.roughness = 0.35;
+      m.envMapIntensity = 0.2;
+      m.opacity = Math.min(1, m.opacity + 0.04);
+    } else if (m.isMeshStandardMaterial && m.color.r < 0.05 && m.metalness < 0.3 && m.roughness < 0.2) {
+      // Glossy black PBR trim: Laya smoothness=1 would otherwise become a
+      // near-mirror in Three and reflect the whole sky; keep it dark satin.
+      m.roughness = 0.35;
+    }
+    // The GLB contains mirrored/negative-scale door parts whose winding is
+    // reversed: keep the previous restyle's DoubleSide safety net.
+    m.side = THREE.DoubleSide;
+    m.needsUpdate = true;
+    m.userData.__tuned = true;
+  });
+}
+
 function restyle001Material(o) {
   if (!o.isMesh) return;
   const meshName = (o.name || "").toLowerCase();
@@ -779,7 +869,6 @@ function setupWheelVariant(root) {
     } else {
       if (!isTirePrefab && /_old|_jichuban|_xingnengban/i.test(n)) o.visible = false;
     }
-    if (/_dipei/i.test(n)) o.visible = false;
   });
 }
 
@@ -842,9 +931,9 @@ function loadOriginalModel() {
       // 摘除展厅地台 car_Plane（否则包围盒以地台为底，车身悬空）
       const plane = sceneRoot.getObjectByName('car_Plane');
       if (plane) plane.removeFromParent();
-      // 隐藏 WG 自带刹车盘/轮盖(Tire prefab 只含轮辐,轮胎用 WG 的 hub_luntai_A 保留)
-      // 藏刹车盘但保留红色四活塞卡钳(_red件)
-      sceneRoot.traverse(o => { if ((/^hub_shachepan|^Cylinder002|^Cube001/.test(o.name)) && !/_red/i.test(o.name)) o.visible = false; });
+      // v24: brake assemblies are chosen and pruned at export time
+      // (hub_shachepan_* must stay visible). Only hide the old display props.
+      sceneRoot.traverse(o => { if (/^Cylinder002|^Cube001/.test(o.name)) o.visible = false; });
       // ?geoflip=1：抵消 GLB 的镜像（等价于导出时不勾 flipZ）——把每个
       // 几何的 z 取反 + 翻转三角形绕序 + 法线 z 取反。
       if (params.get("geoflip") === "1") {
@@ -863,7 +952,8 @@ function loadOriginalModel() {
       setupMovableParts(sceneRoot);
       if (displayMode) applyModelState(displayState(), 1);
       setupWheelVariant(sceneRoot);
-      sceneRoot.traverse(restyle001Material);
+      sceneRoot.traverse(tuneImportedMaterials);
+      if (RESTYLE) sceneRoot.traverse(restyle001Material);
       fitModel(sceneRoot);
       // 双加载：22寸轮毂 + 内饰（独立GLB，失败不影响主模型）
       const loadExtra = (url) => {
@@ -872,7 +962,8 @@ function loadOriginalModel() {
           // 不再额外旋转：r 挂在 sceneRoot 下已继承 baseRy，双重旋转会导致轮位跑偏
           r.rotation.y = 0;
           sceneRoot.add(r);
-          r.traverse(restyle001Material);
+          r.traverse(tuneImportedMaterials);
+          if (RESTYLE) r.traverse(restyle001Material);
           setStatus((displayMode ? (displayPresets[displayMode]?.title || "展示模式") : "实时状态") + ' + ' + url.split('/').pop().replace('.glb',''));
         }, undefined, () => {});
       };
@@ -966,5 +1057,3 @@ loadOriginalModel();
 </script>
 </body>
 </html>
-
-

@@ -1,4 +1,4 @@
-﻿# Project Notes for Coding Agents
+# Project Notes for Coding Agents
 
 This workspace is a Home Assistant custom integration named `zeekr_custom`, with optional dashboard assets for Zeekr 7X visual cards.
 
@@ -23,6 +23,55 @@ This workspace is a Home Assistant custom integration named `zeekr_custom`, with
 - `tmp_chrome_profile*/` and `tmp_edge_profile*/`: browser cache/profile folders from visual checks. They are large and noisy.
 - `__pycache__/`: generated Python bytecode.
 - `tmp_*`: screenshots, temporary servers, and probe outputs unless the current task explicitly needs them.
+
+## Mandatory workflow: plan + spec before changing code
+
+Before changing any code (runtime Python, frontend JS/HTML/CSS/assets, tests,
+`tools/` scripts, or behavior-affecting JSON/YAML configuration), first create
+or update the **daily document** under `docs/superpowers/`, following the
+format of the existing files there. All same-date tasks share one document:
+`docs/superpowers/YYYY-MM-DD.md` (do **not** create separate per-task files
+under `plans/` or `specs/` anymore).
+
+Inside the daily document, add a task's pair of sections (usually before the
+first code edit):
+
+1. **Technical specification** — a section headed
+   `## [设计规格] <标题>` with an explicit anchor
+   `<a id="<slug>-design"></a>` before it.
+   - Start with the title/date/scope/author/status header block.
+   - Include at least: TL;DR, goals & non-goals, architecture and data flow,
+     detailed design and contracts (APIs, data fields, UI/postMessage state),
+     error handling, testing/acceptance criteria, and risks/limitations.
+2. **Execution plan** — a section headed
+   `## [实施计划] <标题>` with an explicit anchor `<a id="<slug>-plan"></a>`.
+   - Include **Goal**, **Architecture**, **Tech Stack** and **Spec 引用**
+     (link to the matching design anchor in the same daily document).
+   - Add a **File Structure** table (file → what changes → responsibility).
+   - Organize the work into phases and numbered `### Task ...` sections.
+   - Each task lists `**Files:**` and checkbox steps (`- [ ] **Step ...**`)
+     with exact commands/snippets and a verification/acceptance check.
+
+Also add a row for the new task to the daily document's **任务索引** table.
+
+Rules:
+
+- Write both sections (design + plan) **before the first code edit**; the plan
+  must reference the matching design anchor.
+- Small changes still need both sections, but they may be concise (scope,
+  files, steps, verification, risks).
+- If scope or design changes during implementation, update both sections
+  before continuing.
+- The spec/plan pair is required per task; do not silently reuse an old pair
+  for an unrelated change. Documentation-only edits (e.g. fixing a `.md` typo)
+  are exempt.
+- Same-date tasks stay in one `YYYY-MM-DD.md`; do not reintroduce
+  `docs/superpowers/plans/` or `docs/superpowers/specs/` split files.
+- Per user request, adjacent dates may be consolidated into one start-date
+  document: currently `docs/superpowers/2026-12-20.md` contains both
+  2026-12-20 and 2026-12-21 tasks (with an 原日期 column in the task index).
+- Consolidated documents may group tasks by feature/module; keep existing
+  task anchor ids (`<slug>-design` / `<slug>-plan`) so historical links remain valid.
 
 ## Current organization intent
 

@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .web_assets import model_viewer_url
+
 # appModelCode -> marketing name.  Extend as new models are confirmed.
 MODEL_NAMES: dict[str, str] = {
     "CX1E": "Zeekr 7X",
@@ -58,9 +60,10 @@ class VehicleProfile:
     # Whether the vehicle reports ``electricVehicleStatus.isPluggedIn``.  When
     # the field is missing we fall back to ``statusOfChargerConnection``.
     has_is_plugged_in_field: bool = False
-    # Home Assistant ``/local`` URL of the 3D viewer for this model, e.g.
-    # "/local/zeekr_7x/model/index.html".  Empty means "no dedicated viewer";
-    # the dashboard card then falls back to its own heuristic.
+    # Home Assistant URL of the integration-served 3D viewer for this model,
+    # e.g. "/zeekr_custom_static/zeekr_7x/model/index.html".  Empty means
+    # "no dedicated viewer"; the dashboard card then falls back to its own
+    # heuristic.
     model_url: str = ""
     # Model codes are not guaranteed to be unique across platform generations.
     # ``is_old_platform`` means the vehicle is served by the legacy client.
@@ -75,7 +78,7 @@ PROFILE_7X = VehicleProfile(
     has_rear_sunshade=True,
     has_engine_hood=True,
     has_charge_lid=True,
-    model_url="/local/zeekr_7x/model/index.html",
+    model_url=model_viewer_url("7x"),
     is_old_platform=False,
 )
 
@@ -91,7 +94,7 @@ PROFILE_001 = VehicleProfile(
     has_ec_roof=True,
     has_engine_hood=True,
     has_charge_lid=True,
-    model_url="/local/zeekr_001/model/index.html",
+    model_url=model_viewer_url("001"),
     is_old_platform=True,
 )
 
@@ -109,7 +112,7 @@ PROFILE_001_NEW = VehicleProfile(
     # The DC1E has no electricVehicleStatus.isPluggedIn field; the charge
     # connection is reported through statusOfChargerConnection instead.
     has_is_plugged_in_field=False,
-    model_url="/local/zeekr_001/model/index.html",
+    model_url=model_viewer_url("001"),
     is_old_platform=False,
 )
 

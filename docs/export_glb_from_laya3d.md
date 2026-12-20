@@ -90,12 +90,12 @@ resources/car/001/001fab/001_Tire_*.lh    # 轮毂（19 / guangren / huanying / 
 
    （7X 用 `zeekr_7x.glb`。）
 
-7. **把导出的 GLB 放到 Home Assistant 的 www 目录**：
+7. **把导出的 GLB 放到集成内置的 www 目录**（不再复制到 `/config/www/`）：
 
    ```text
-   /config/www/zeekr_001/model/zeekr_001.glb
-   /config/www/zeekr_001/model/zeekr_001_wheels.glb     （可选：轮毂）
-   /config/www/zeekr_001/model/zeekr_001_interior.glb   （可选：内饰）
+   /config/custom_components/zeekr_custom/www/zeekr_001/model/zeekr_001.glb
+   /config/custom_components/zeekr_custom/www/zeekr_001/model/zeekr_001_wheels.glb     （可选：轮毂）
+   /config/custom_components/zeekr_custom/www/zeekr_001/model/zeekr_001_interior.glb   （可选：内饰）
    ```
 
    viewer 先尝试 `zeekr_001.glb`，找不到再尝试 `zeekr_001.gltf`。轮毂/内饰为可选
@@ -175,4 +175,4 @@ viewer 自身的坐标约定换算出符号/朝向）。
 极氪 App 的 3D 模型资源为专有资产。从用户自己手机缓存 / 抓包得到的模型，仅可
 用于**个人本地 Home Assistant 展示**，**不要把 GLB 提交到本仓库**。本仓库只
 包含 viewer 页面与集成代码，不含任何 GLB（7X 的 `zeekr_7x.glb` 也应留在本地
-`/config/www/`，不入库）。
+`custom_components/zeekr_custom/www/zeekr_7x/model/`，不入库）。

@@ -27,6 +27,7 @@ from .coordinator import ZeekrDataUpdateCoordinator
 from .services import async_setup_services, async_unload_services
 from .zeekr_api.controller import Controller
 from .zeekr_api.exceptions import ZeekrAPIError, ZeekrAuthError
+from .zeekr_api.web_assets import async_register_static_assets
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ def _selected_vins(vehicle_filter, available_vins: set[str]) -> set[str]:
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
     """Set up Zeekr as config entry."""
     hass.data.setdefault(DOMAIN, {})
+    await async_register_static_assets(hass)
     config = config_entry.data
     options = config_entry.options
     mobile = config_entry.title

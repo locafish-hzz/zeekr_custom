@@ -13,8 +13,9 @@ This workspace is a Home Assistant custom integration named `zeekr_custom`, with
 - `zeekr_api/`: Zeekr API client, controller, vehicle model, and protocol helpers.
 - `translations/zh-Hans.json`: Home Assistant UI translations.
 - `services.py` / `services.yaml`: `zeekr_custom.reload_model` service (bus event → 3D cards hard-reload their iframe).
-- `www/zeekr_7x/`: Lovelace/web assets intended to be copied or served from Home Assistant `www`.
+- `www/zeekr_7x/`: bundled 3D viewer, GLB and Lovelace card served by the integration at `/zeekr_custom_static/zeekr_7x/` (no `/config/www` copy).
 - `www/zeekr_001/`: Zeekr 001 3D viewer + card (same shape as `www/zeekr_7x/`; the GLB must be exported separately and is not committed).
+- `zeekr_api/web_assets.py`: registers the bundled `www/` static route (`/zeekr_custom_static`) and builds the viewer URLs used by `model_url`.
 - `docs/`: usage notes, Lovelace examples, and asset previews. `docs/zeekr_001_support.md` covers the model-aware profile/gating and the 001 viewer.
 - `zeekr_api/vehicle_profile.py`: model capability profiles (`CX1E` = 7X, `001*` = 001) — the single source of truth for which entities a vehicle gets and its `model_url`.
 
@@ -76,7 +77,7 @@ Rules:
 ## Current organization intent
 
 - Runtime integration code lives at the repository root plus `zeekr_api/` and `translations/`.
-- Dashboard examples and generated assets live in `docs/` and `www/zeekr_7x/`.
+- Dashboard examples and generated assets live in `docs/` and the integration-bundled `www/zeekr_7x/` (served at `/zeekr_custom_static/zeekr_7x/`).
 - The 3D model page is `www/zeekr_7x/model/index.html`; it depends on local vendored Three.js files under `www/zeekr_7x/model/vendor/` and `utils/`.
 
 ## Verification

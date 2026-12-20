@@ -79,13 +79,13 @@ procedural car model. It only loads a legally obtained local original model
 placed at:
 
 ```text
-/config/www/zeekr_7x/model/zeekr_7x.glb
+/config/custom_components/zeekr_custom/www/zeekr_7x/model/zeekr_7x.glb
 ```
 
 or:
 
 ```text
-/config/www/zeekr_7x/model/zeekr_7x.gltf
+/config/custom_components/zeekr_custom/www/zeekr_7x/model/zeekr_7x.gltf
 ```
 
 State labels continue to work. If the GLB has named movable nodes, the page can

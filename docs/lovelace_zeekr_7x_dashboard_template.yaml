@@ -136,7 +136,7 @@ views:
         cards:
           - type: custom:zeekr-3d-card
             entity: sensor.<YOUR_VIN_SLUG>
-            url: /local/zeekr_7x/model/index.html?v=v24-glasstop-mat
+            url: /zeekr_custom_static/zeekr_7x/model/index.html?v=v24-glasstop-mat
             height: 380px
             grid_options:
               columns: 12

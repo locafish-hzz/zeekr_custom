@@ -126,9 +126,9 @@ class Zeekr3DCard extends HTMLElement {
   _modelUrlForName(name) {
     const modelName = String(name || "").toLowerCase();
     if (modelName.includes("001")) {
-      return "/local/zeekr_001/model/index.html";
+      return "/zeekr_custom_static/zeekr_001/model/index.html";
     }
-    return "/local/zeekr_7x/model/index.html";
+    return "/zeekr_custom_static/zeekr_7x/model/index.html";
   }
 
   _resolveModelUrl(attrs) {

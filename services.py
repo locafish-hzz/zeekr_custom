@@ -2,7 +2,7 @@
 
 ``zeekr_custom.reload_model`` signals every zeekr-3d-card to hard-reload its
 iframe (bypassing HTTP cache).  Use this after replacing a GLB / index.html
-under ``/config/www/zeekr_<model>/model/`` so the dashboard picks the new
+under ``/config/custom_components/zeekr_custom/www/zeekr_<model>/model/`` so the dashboard picks the new
 files without a full browser reload.
 """
 

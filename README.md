@@ -90,15 +90,17 @@ __init__.py        base.py            binary_sensor.py
 config_flow.py     const.py           coordinator.py
 cover.py           manifest.json      sensor.py
 services.py        services.yaml      translations/
-zeekr_api/         brand/
+zeekr_api/         brand/             www/
 ```
 
-Copy the dashboard assets into `/config/www/`:
+The integration serves its bundled `www/` directory itself at
+`/zeekr_custom_static/` during setup. Do **not** copy the dashboard assets into
+`/config/www/`.
 
-```
-www/zeekr_7x/      model/ + zeekr-3d-card.js
-www/zeekr_001/     model/ + zeekr-3d-card.js   (needs a zeekr_001.glb, see below)
-```
+If upgrading from the old layout, update the Lovelace resources below to the
+new URLs and remove the duplicate `/config/www/zeekr_7x/` and
+`/config/www/zeekr_001/` copies (keep `/config/www/` itself if other
+integrations use it).
 
 Restart Home Assistant.
 
@@ -120,8 +122,8 @@ vehicle's VIN slug, e.g. `binary_sensor.<vin_slug>_lock`.
 
 **Settings → Dashboards → Resources → Add**:
 
-- 7X viewer & card: `/local/zeekr_7x/zeekr-3d-card.js`
-- 001 viewer & card: `/local/zeekr_001/zeekr-3d-card.js`
+- 7X viewer & card: `/zeekr_custom_static/zeekr_7x/zeekr-3d-card.js`
+- 001 viewer & card: `/zeekr_custom_static/zeekr_001/zeekr-3d-card.js`
 
 Type: **JavaScript module**.
 
@@ -131,7 +133,7 @@ automatically, so a single card definition works for both models:
 ```yaml
 type: custom:zeekr-3d-card
 entity: sensor.<vin_slug>_display_state
-# optional: url: /local/zeekr_001/model/index.html
+# optional: url: /zeekr_custom_static/zeekr_001/model/index.html
 ```
 
 ### 2. Find your VIN slug
@@ -191,6 +193,7 @@ zeekr_custom/
 │   ├── client_new.py      new models     (HMAC-SHA256 + AES-CBC X-VIN)
 │   ├── client_main.py     main account auth
 │   ├── car.py             Car data model
+│   ├── web_assets.py      bundled `www/` static route + viewer URLs
 │   └── vehicle_profile.py model capability profiles (7X/001/…)
 ├── docs/                  usage notes, dashboard template, designs
 └── www/

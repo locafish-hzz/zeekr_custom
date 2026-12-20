@@ -47,7 +47,7 @@
     "services": {
     "reload_model": {
       "name": "重载 3D 模型",
-      "description": "让所有 zeekr-3d-card 卡片强制重新加载 3D 模型 iframe（绕过 HTTP 缓存）。替换 /config/www/zeekr_<车型>/model/ 下的 GLB 或 index.html 后运行本服务，仪表盘即可显示新文件，无需刷新整个浏览器。"
+      "description": "让所有 zeekr-3d-card 卡片强制重新加载 3D 模型 iframe（绕过 HTTP 缓存）。替换 /config/custom_components/zeekr_custom/www/zeekr_<车型>/model/ 下的 GLB 或 index.html 后运行本服务，仪表盘即可显示新文件，无需刷新整个浏览器。"
     }
   },
   "options": {

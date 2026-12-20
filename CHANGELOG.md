@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to this project will be documented in this file.
 
@@ -25,14 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `zeekr-3d-card.js` now resolves the viewer URL from the vehicle's
   `model_url` attribute (published by the vehicle profile) when no explicit
   `url` is configured, falling back to a `model_name` guess
-  (7X → `/local/zeekr_7x`, 001 → `/local/zeekr_001`).
+  (7X → `/zeekr_custom_static/zeekr_7x`, 001 → `/zeekr_custom_static/zeekr_001`).
 - **`zeekr_custom.reload_model` service** (`services.py`, `services.yaml`):
   fires a `zeekr_custom_model_reload` bus event that the 3D cards pick up via
   `hass.connection.subscribeEvents(...)` and use to hard-reload their iframe
   (new `_t=<timestamp>-<cache_bust>`), without a HA restart or full browser
   reload.  Use it after replacing a GLB / index.html.
-- `VehicleProfile.model_url`: the `/local` path of the model's 3D viewer,
-  surfaced as the `model_url` attribute on `display_state`.
+- `VehicleProfile.model_url`: the integration-served path of the model's 3D
+  viewer (`/zeekr_custom_static/...`), surfaced as the `model_url` attribute on
+  `display_state`.
 - **`DC1E` 001 support** (the 001's `appModelCode` on the new platform), with
   the field quirks observed on a real car:
   - no openable sunroof / no rear sunshade — those telemetry fields carry the
@@ -51,6 +52,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Bundled web assets:** the integration now registers its packaged `www/`
+  directory at `/zeekr_custom_static/` during setup. Viewer URLs, card JS
+  fallbacks and docs no longer use `/local/zeekr_*`; copying `www/zeekr_7x`
+  / `www/zeekr_001` into `/config/www` is no longer needed and the old copies
+  can be removed. Update existing Lovelace resources to
+  `/zeekr_custom_static/zeekr_7x/zeekr-3d-card.js` or
+  `/zeekr_custom_static/zeekr_001/zeekr-3d-card.js` (old
+  `/local/zeekr_*` resources stop working once the duplicate is removed).
 - `display_state` respects the profile: the 7X-only sunroof reality check only
   runs when the profile declares a sunroof, and `rear_sunshade_open` is only
   reported for models that have a rear sunshade.
@@ -111,4 +120,3 @@ Initial public release of `zeekr_custom` for Home Assistant.
 
 [Unreleased]: https://github.com/locafish-hzz/zeekr_custom/compare/v0.0.1...HEAD
 [0.0.1]: https://github.com/locafish-hzz/zeekr_custom/releases/tag/v0.0.1
-

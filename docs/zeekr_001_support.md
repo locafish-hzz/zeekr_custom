@@ -1,4 +1,4 @@
-﻿# Zeekr 001 support
+# Zeekr 001 support
 
 The integration is now model-aware.  Zeekr 001 vehicles (old cloud platform,
 HMAC-SHA1, `client_old.py`) are recognised via their `appModelCode` and get a
@@ -41,8 +41,8 @@ so the model sensor shows both the friendly name and the raw `appModelCode`.
   `statusOfChargerConnection` (`"1"` = plugged), so the sensor is always a
   clean `已插枪 / 未插枪`.
 
-Each profile also carries a `model_url` — the `/local` path of its 3D viewer
-(e.g. `/local/zeekr_001/model/index.html`).  It is published on the
+Each profile also carries a `model_url` — the integration-served path of its
+3D viewer (e.g. `/zeekr_custom_static/zeekr_001/model/index.html`).  It is published on the
 `display_state` entity as the `model_url` attribute so dashboards / cards can
 use it as the single source of truth instead of guessing from the model name.
 An unknown model code (no profile) has an empty `model_url`; the card then
@@ -115,11 +115,10 @@ exported GLB.  In `D:\laya3D\prod\laya2gltf.html`:
 3. Click **导出 GLB**, save as `zeekr_001.glb`.
 4. Repeat for the wheels / interior scene if you want the extras
    (`zeekr_001_wheels.glb`, `zeekr_001_interior.glb`).
-5. Copy the results to `/config/www/zeekr_001/model/`.
+5. Copy the results to `/config/custom_components/zeekr_custom/www/zeekr_001/model/`.
 
 ## Verification
 
 ```
 python -m compileall -q . -x "tmp_.*|__pycache__"
 ```
-

@@ -3,8 +3,8 @@
 **日期:** 2026-12-21
 **导出工具:** `laya2gltf.html` v26.0 / `laya2gltf-v26`
 **对比对象:**
-* 原始（未改动）：`www/zeekr_7x/model/zeekr_7x.glb`（Sketchfab 2025）
-* 新测试：`www/zeekr_7x/model/zeekr_7x_test.glb`（同文件留档 `tools/laya2gltf_work/out/zeekr_7x_test.glb`）
+* 原始（未改动）：`www/model/zeekr_7x/zeekr_7x.glb`（Sketchfab 2025）
+* 新测试：`www/model/zeekr_7x/zeekr_7x_test.glb`（同文件留档 `tools/laya2gltf_work/out/zeekr_7x_test.glb`）
 
 **相关设计:** `docs/superpowers/2026-12-20.md#auto-prefab-7x-test-design`、`docs/superpowers/2026-12-20.md#7x-viewer-laya-compat-design`
 **证据目录:** `tools/laya2gltf_work/out/`
@@ -17,7 +17,7 @@
 * 新测试 GLB（v26）**12,503,236 bytes**，341 nodes / 159 meshes / 34 materials / 8 textures，Khronos Validator **0 errors / 0 warnings / 132 infos**。
 * 原 GLB **31,281,572 bytes**，396 nodes / 179 meshes / 30 materials / 4 PNG，Validator 0 errors / 1 warning / 355 infos（warning：材质 7 的 emissive strength=0 无效，Sketchfab 原文件自带）。
 * 两者**整体尺寸比例完全一致**（原始 bbox 5.3401×1.2011×5.3401，测试 7.5295×1.6936×7.5295，三轴均为 1.4099×），且共享 **152 个节点名**（Door_LF/RF/LB/RB、Glass_*、Hood、Mirror_*、Surface_*、INS_* 等），可认为是同源的 7X CAD 几何；但三角面数/顶点数/材质命名/贴图/扩展都不同。
-* **新测试 GLB 现已能在适配后的 7X viewer 预览**：`www/zeekr_7x/model/index.html?glb=test`（不传 `glb=test` 仍默认加载原 `zeekr_7x.glb`）。它是 Laya 基础 prefab 转换，**未应用 7X 订单配置**（紫白内饰等仍是 prefab 默认）；默认加载原 `zeekr_7x.glb` 未改。详见 §4.3 与 v26 更新说明。
+* **新测试 GLB 现已能在适配后的 7X viewer 预览**：`www/model/zeekr_7x/index.html?glb=test`（不传 `glb=test` 仍默认加载原 `zeekr_7x.glb`）。它是 Laya 基础 prefab 转换，**未应用 7X 订单配置**（紫白内饰等仍是 prefab 默认）；默认加载原 `zeekr_7x.glb` 未改。详见 §4.3 与 v26 更新说明。
 
 > **v26 更新（viewer 适配 + 材质名语义化）**  
 > * 导出器 v26 把材质名从统一的 `mat` 改为源 `.lmat` basename（`car_paint_bai`、`glass_top`、`luntai`、`lunguhei`…），原 7X viewer 的 `restyleWhite7xMaterial()` 重新可以识别 Laya GLB 的材质。  
@@ -123,7 +123,7 @@
 
 ![原 GLB vs v26 test GLB（均在适配后的 7X viewer）](../tools/laya2gltf_work/out/zeekr_7x_compare_original_vs_test_v26.png)
 
-* `www/zeekr_7x/model/index.html?glb=test` 加载 `./zeekr_7x_test.glb`（v26）；不传 `glb=test` 仍加载原 `./zeekr_7x.glb`。
+* `www/model/zeekr_7x/index.html?glb=test` 加载 `./zeekr_7x_test.glb`（v26）；不传 `glb=test` 仍加载原 `./zeekr_7x.glb`。
 * v26 test 在 7X viewer 中：**白色珍珠车身、四轮 20 寸多辐轮辐完整、无 `zeekr_wheel_accent` 漂浮圆盘/橙块、`glbError=null`**。截图：`tools/laya2gltf_work/out/zeekr_7x_test_v26_7x_viewer.png`。
 * 适配点：
   * 导出器 v26 保留材质语义名（`car_paint_bai` 等），`restyleWhite7xMaterial()` 正常命中；
@@ -136,7 +136,7 @@
 
 ## 5. 结论 / 建议
 
-1. **当前 `www/zeekr_7x/model/zeekr_7x.glb` 保持不动**；`zeekr_7x_test.glb`（v26）现在可经 `?glb=test` 查看，仍未接入 HA/Lovelace 默认配置。
+1. **当前 `www/model/zeekr_7x/zeekr_7x.glb` 保持不动**；`zeekr_7x_test.glb`（v26）现在可经 `?glb=test` 查看，仍未接入 HA/Lovelace 默认配置。
 2. 新测试 GLB 证明官方 Laya 7X 几何可用、结构合理（高度同源、文件更小、更好的官方贴图/细节潜力），但距离可替换生产还需要：
    * 实现 7X 的订单配置/动作（车漆 9 色、内饰、轮毂、卡钳、电动件等）——类似 001 的 v22+；
    * （v26 已完成 Laya 基础适配：材质语义名、跳过旧轮毂隐藏/procedural overlay、Laya 车漆参数分支、`?glb=test` 预览；若正式切换，还需要决定默认路径/保留原 GLB 回退策略并做更完整的交互/视觉回归。）
@@ -148,7 +148,7 @@
 
 ## 6. 证据文件（`tools/laya2gltf_work/out/`）
 
-* `zeekr_7x_test.glb`（= `www/zeekr_7x/model/zeekr_7x_test.glb`）
+* `zeekr_7x_test.glb`（= `www/model/zeekr_7x/zeekr_7x_test.glb`）
 * `zeekr_7x_compare.json`（结构对比原始数据）
 * `zeekr_7x_test.report.json` / `zeekr_7x_original.report.json`（Khronos Validator 报告）
 * `export_7x_test_v26.log`（v26 自动附加导出日志；旧 v25 日志 `export_7x_test.log` 仍保留）
@@ -170,4 +170,4 @@
 - v26 已为 `laya2gltf*` GLB 适配 7X viewer（`?glb=test`）；原 Sketchfab 分支仍保留原逻辑。`?glb=test` 只是预览，默认仍加载原 `zeekr_7x.glb`；7X 订单配置/默认路径切换尚未做。
 - **原 7X viewer 示意图上的轮辐缺失/漂浮轮毂面是该旧 viewer 的专用逻辑伪影（隐藏 20inch 轮辐 + procedural accent overlay fallback 全车 bbox），不是 test GLB 缺陷**；neutral viewer 同一 GLB 轮辐完整、无漂浮物。若需旧 viewer 直接加载 test，须适配/禁用旧 viewer 的这些逻辑。
 * validator 的 132 条 infos 未逐条处理（多为未使用/重复对象信息），无 errors/warnings；原 GLB 自带 1 条 emissive strength=0 warning。
-* 本轮（v26）修改了 `www/zeekr_7x/model/index.html` 的 Laya 适配分支（原 Sketchfab 行为保持），仍不改 `zeekr_7x.glb`；未提交 git。
+* 本轮（v26）修改了 `www/model/zeekr_7x/index.html` 的 Laya 适配分支（原 Sketchfab 行为保持），仍不改 `zeekr_7x.glb`；未提交 git。

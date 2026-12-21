@@ -13,8 +13,10 @@ This workspace is a Home Assistant custom integration named `zeekr_custom`, with
 - `zeekr_api/`: Zeekr API client, controller, vehicle model, and protocol helpers.
 - `translations/zh-Hans.json`: Home Assistant UI translations.
 - `services.py` / `services.yaml`: `zeekr_custom.reload_model` service (bus event → 3D cards hard-reload their iframe).
-- `www/zeekr_7x/`: bundled 3D viewer, GLB and Lovelace card served by the integration at `/zeekr_custom_static/zeekr_7x/` (no `/config/www` copy).
-- `www/zeekr_001/`: Zeekr 001 3D viewer + card (same shape as `www/zeekr_7x/`; the GLB must be exported separately and is not committed).
+- `www/shared/`: shared Three.js `vendor/` + `utils/`, generic `viewer/{runtime,state,ui,model-profile}.js`, `viewer/laya-default.js|css` (default-model viewer), and the single `zeekr-3d-card.js` used by all models.
+- `www/model/zeekr_7x/`: thin viewer entry (`index.html`), 7X `profile.js` and GLBs, served at `/zeekr_custom_static/model/zeekr_7x/`.
+- `www/model/zeekr_001/`: thin viewer entry (`index.html`), 001 `profile.js` + GLB + scene background; GLB must be exported separately and is not committed.
+- `www/model/zeekr_<code>/`: default-config thin viewers for 007, 7X26, 8X, 009, 9X, 00124/5/6, 00725/6, 00925/6, cc1e (CC1E/007GT); each has index.html, profile.js, zeekr_<code>.glb (v28 official defaults). `00927` is absent from official assets.
 - `zeekr_api/web_assets.py`: registers the bundled `www/` static route (`/zeekr_custom_static`) and builds the viewer URLs used by `model_url`.
 - `docs/`: usage notes, Lovelace examples, and asset previews. `docs/zeekr_001_support.md` covers the model-aware profile/gating and the 001 viewer.
 - `zeekr_api/vehicle_profile.py`: model capability profiles (`CX1E` = 7X, `001*` = 001) — the single source of truth for which entities a vehicle gets and its `model_url`.
@@ -77,8 +79,8 @@ Rules:
 ## Current organization intent
 
 - Runtime integration code lives at the repository root plus `zeekr_api/` and `translations/`.
-- Dashboard examples and generated assets live in `docs/` and the integration-bundled `www/zeekr_7x/` (served at `/zeekr_custom_static/zeekr_7x/`).
-- The 3D model page is `www/zeekr_7x/model/index.html`; it depends on local vendored Three.js files under `www/zeekr_7x/model/vendor/` and `utils/`.
+- Dashboard examples and generated assets live in `docs/` and the integration-bundled `www/{shared,model}/` (served under `/zeekr_custom_static/`).
+- The 3D model page is `www/model/zeekr_7x/index.html` (001: `www/model/zeekr_001/index.html`); it loads `shared/vendor` + `shared/utils` and shared `shared/viewer/{runtime,state,ui,model-profile}.js`, while the sibling `profile.js` holds model-specific loader/material/part rules.
 
 ## Verification
 

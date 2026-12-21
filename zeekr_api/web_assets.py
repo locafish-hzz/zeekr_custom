@@ -17,13 +17,28 @@ WWW_PATH = Path(__file__).resolve().parent.parent / "www"
 _STATIC_REGISTERED_KEY = "zeekr_custom_static_registered"
 
 _VIEWER_RELATIVE_PATHS = {
-    "7x": "zeekr_7x/model/index.html",
-    "001": "zeekr_001/model/index.html",
+    "7x": "model/zeekr_7x/index.html",
+    "001": "model/zeekr_001/index.html",
+    "007": "model/zeekr_007/index.html",
+    "7x26": "model/zeekr_7x26/index.html",
+    "8x": "model/zeekr_8x/index.html",
+    "009": "model/zeekr_009/index.html",
+    "9x": "model/zeekr_9x/index.html",
+    "00124": "model/zeekr_00124/index.html",
+    "00125": "model/zeekr_00125/index.html",
+    "00126": "model/zeekr_00126/index.html",
+    "00725": "model/zeekr_00725/index.html",
+    "00726": "model/zeekr_00726/index.html",
+    "00925": "model/zeekr_00925/index.html",
+    "00926": "model/zeekr_00926/index.html",
+    "cc1e": "model/zeekr_cc1e/index.html",
+    "007gt": "model/zeekr_cc1e/index.html",
 }
 
 
 def model_viewer_url(model_key: str) -> str:
     """Return the HA-relative URL of a bundled 3D viewer."""
+    model_key = str(model_key).strip().lower()
     try:
         relative_path = _VIEWER_RELATIVE_PATHS[model_key]
     except KeyError as err:

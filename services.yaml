@@ -3,7 +3,7 @@ reload_model:
   description: >-
     Tell all zeekr-3d-card lovelace cards to hard-reload their 3D viewer
     iframe (bypassing the HTTP cache). Run this after replacing the GLB or
-    index.html under /config/custom_components/zeekr_custom/www/zeekr_<model>/model/ so the dashboard shows
+    index.html under /config/custom_components/zeekr_custom/www/model/zeekr_<model>/ so the dashboard shows
     the new files without a full browser reload.
   fields:
     cache_bust:

@@ -61,7 +61,7 @@ class VehicleProfile:
     # the field is missing we fall back to ``statusOfChargerConnection``.
     has_is_plugged_in_field: bool = False
     # Home Assistant URL of the integration-served 3D viewer for this model,
-    # e.g. "/zeekr_custom_static/zeekr_7x/model/index.html".  Empty means
+    # e.g. "/zeekr_custom_static/model/zeekr_7x/index.html".  Empty means
     # "no dedicated viewer"; the dashboard card then falls back to its own
     # heuristic.
     model_url: str = ""

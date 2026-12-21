@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>极氪 8X 3D</title>
+  <script type="importmap">{"imports":{"three":"../../shared/vendor/three.module.js","three/addons/":"../../shared/vendor/"}}</script>
+  <link rel="stylesheet" href="../../shared/viewer/laya-default.css" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="hud">
+    <h1 id="modelName">极氪 8X</h1>
+    <div id="status">正在加载模型…</div>
+  </div>
+  <div class="missing hidden" id="missingModel">
+    未找到默认模型文件<br />
+    <span id="missingPath"></span>
+  </div>
+  <script type="module" src="./profile.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 ``zeekr_custom.reload_model`` signals every zeekr-3d-card to hard-reload its
 iframe (bypassing HTTP cache).  Use this after replacing a GLB / index.html
-under ``/config/custom_components/zeekr_custom/www/zeekr_<model>/model/`` so the dashboard picks the new
+under ``/config/custom_components/zeekr_custom/www/model/zeekr_<model>/`` so the dashboard picks the new
 files without a full browser reload.
 """
 
@@ -29,7 +29,7 @@ ATTR_CACHE_BUST = "cache_bust"
 
 # Event type on the HA bus that zeekr-3d-card subscribes to via
 # `hass.connection.subscribeEvents(...)`.  Must match the string used in
-# www/zeekr_7x/zeekr-3d-card.js and www/zeekr_001/zeekr-3d-card.js.
+# www/shared/zeekr-3d-card.js and www/shared/zeekr-3d-card.js.
 EVENT_MODEL_RELOAD = f"{DOMAIN}_model_reload"
 
 # Monotonic counter handed to the frontend cards.  Cards listen for this

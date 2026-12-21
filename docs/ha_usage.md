@@ -29,7 +29,7 @@ The integration ships an iframe-based 3D viewer that animates door / hood / trun
 
 **Settings → Dashboards → Resources → Add**:
 
-- URL: `/zeekr_custom_static/zeekr_7x/zeekr-3d-card.js`
+- URL: `/zeekr_custom_static/shared/zeekr-3d-card.js`
 - Type: JavaScript module
 
 The integration serves its bundled `www/` directory at `/zeekr_custom_static/`
@@ -85,7 +85,7 @@ The panoramic glass roof mesh (`Fillet_srf_15299_glass_top_0`) is statically rem
 You can preview the model with synthetic state via query string (no HA required):
 
 ```text
-/zeekr_custom_static/zeekr_7x/model/index.html?door_df=1&window_df_pos=65&trunk=1&charge_lid=1&charging=1
+/zeekr_custom_static/model/zeekr_7x/index.html?door_df=1&window_df_pos=65&trunk=1&charge_lid=1&charging=1
 ```
 
 ## All sensor attributes

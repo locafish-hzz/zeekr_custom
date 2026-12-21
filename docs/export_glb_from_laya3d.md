@@ -42,6 +42,12 @@ resources/car/001/001fab/001_Tire_*.lh    # 轮毂（19 / guangren / huanying / 
 > 如果资源在手机上，需要先拷贝到本机，例如
 > `D:\com.zeekrlife.mobile\files\laya3D\prod`。
 
+> **v28 多车型默认导出：** 页面的车型下拉 (`#modelSelect`) 会按官方映射自动附加内饰与轮毂；
+> 订单配置随车型联动：001 使用 curated 实际订单配置（车漆 / 轮毂 / 撞色车顶 / 内饰 / 卡钳），
+> 其他车型使用官方 `defaultCodes` 的默认车漆、轮毂与内饰选项（由内嵌 schema 提供选项与默认值）。
+> 车漆通过目标对象材质覆盖、内饰通过官方贴图路径覆盖；更复杂的隐藏/电子件/踏板/卡钳等官方动作尚未实现。
+> 官方 dump 没有 00927 资产或配置，只有 00926。
+
 ---
 
 ## 二、导出步骤（通用，001 / 7X 相同）
@@ -60,29 +66,16 @@ resources/car/001/001fab/001_Tire_*.lh    # 轮毂（19 / guangren / huanying / 
    http://localhost:8765/laya2gltf.html
    ```
 
-3. **把「场景路径」填成该车型的外观 `.lh`**，例如 001：
+3. **在顶部「车型」下拉菜单选择车型**（例如 `001` / `007` / `7X26` / `cc1e`）：
+   选择后会自动填入 `#path` 并加载场景，不再有快捷路径按钮、加载按钮或附加 prefab 输入。
+   高级用法可在「路径」输入框修改 `.lh` 路径后按 Enter/失焦自动加载。
 
-   ```text
-   resources/car/001/001fab/001_WG.lh
-   ```
+4. **订单配置会按所选车型联动**：
+   - 001：显示实际订单配置（车漆 / 轮毂 / 撞色车顶 / 内饰 / 卡钳）；
+   - 其他支持车型：显示该车型官方默认的车漆 / 轮毂 / 内饰选项（卡钳/撞色车顶项隐藏）；
+   - 修改任一订单选项后自动重新加载场景。
 
-   `laya2gltf.html` 顶部有 001 的快捷按钮：
-   - `001 外观(WG)` → `resources/car/001/001fab/001_WG.lh`
-   - `001 内饰(INS)` → `resources/car/001/001fab/001_INS.lh`
-   - `001 19寸轮毂` → `resources/car/001/001fab/001_Tire_19.lh`
-
-4. **（可选）附加 prefab**：在「附加 prefab」里填该车型的轮毂总成，例如
-
-   ```text
-   resources/car/001/001fab/001_Tire_xingnengban.lh
-   ```
-
-5. **勾选导出选项**（默认即可）：
-   - `翻转 Z 轴（左手系→右手系）` — 默认勾选（Laya 左手系 → Three/glTF 右手系）
-   - `包含贴图` — 默认勾选（`.ktx` 会跳过；其余贴图会嵌入 GLB 的 PNG）
-
-6. 点 **「加载场景」**，等日志出现「就绪。节点数: N」后，点 **「导出 GLB」**，
-   文件名填：
+5. 等日志出现「就绪。节点数: N」后，点 **「导出 GLB」**，文件名填：
 
    ```text
    zeekr_001.glb
@@ -90,12 +83,12 @@ resources/car/001/001fab/001_Tire_*.lh    # 轮毂（19 / guangren / huanying / 
 
    （7X 用 `zeekr_7x.glb`。）
 
-7. **把导出的 GLB 放到集成内置的 www 目录**（不再复制到 `/config/www/`）：
+6. **把导出的 GLB 放到集成内置的 www 目录**（不再复制到 `/config/www/`）：
 
    ```text
-   /config/custom_components/zeekr_custom/www/zeekr_001/model/zeekr_001.glb
-   /config/custom_components/zeekr_custom/www/zeekr_001/model/zeekr_001_wheels.glb     （可选：轮毂）
-   /config/custom_components/zeekr_custom/www/zeekr_001/model/zeekr_001_interior.glb   （可选：内饰）
+   /config/custom_components/zeekr_custom/www/model/zeekr_001/zeekr_001.glb
+   /config/custom_components/zeekr_custom/www/model/zeekr_001/zeekr_001_wheels.glb     （可选：轮毂）
+   /config/custom_components/zeekr_custom/www/model/zeekr_001/zeekr_001_interior.glb   （可选：内饰）
    ```
 
    viewer 先尝试 `zeekr_001.glb`，找不到再尝试 `zeekr_001.gltf`。轮毂/内饰为可选
@@ -110,7 +103,7 @@ resources/car/001/001fab/001_Tire_*.lh    # 轮毂（19 / guangren / huanying / 
 | 外观 `.lh` | `001_WG.lh` | `7X_WG.lh` |
 | 内饰 `.lh` | `001_INS.lh` | `7X_INS.lh` |
 | 轮毂 `.lh` | `001_Tire_*` | `7X_Tire_*` |
-| viewer 页面 | `www/zeekr_001/model/index.html` | `www/zeekr_7x/model/index.html` |
+| viewer 页面 | `www/model/zeekr_001/index.html` | `www/model/zeekr_7x/index.html` |
 | 主 GLB 名字 | `zeekr_001.glb` | `zeekr_7x.glb` |
 | 可动部件命名 | `lf_door` / `trunk_cheqi` / `car_body_yinqingai` / … | `Door_LF` / `Trunk` / `Hood` / … |
 
@@ -175,4 +168,4 @@ viewer 自身的坐标约定换算出符号/朝向）。
 极氪 App 的 3D 模型资源为专有资产。从用户自己手机缓存 / 抓包得到的模型，仅可
 用于**个人本地 Home Assistant 展示**，**不要把 GLB 提交到本仓库**。本仓库只
 包含 viewer 页面与集成代码，不含任何 GLB（7X 的 `zeekr_7x.glb` 也应留在本地
-`custom_components/zeekr_custom/www/zeekr_7x/model/`，不入库）。
+`custom_components/zeekr_custom/www/model/zeekr_7x/`，不入库）。

@@ -184,7 +184,7 @@ tex._image || tex.source
 
 * 页面 `laya2gltf.html` → 主路径 `resources/car/001/001fab/001_WG.lh`。
 * 附加 prefab：`resources/car/001/001fab/001_INS.lh,resources/car/001/001fab/001_Tire_guangren.lh`
-  （与旧版 `www/zeekr_001/model/zeekr_001.glb` 的 `001_INS` +
+  （与旧版 `www/model/zeekr_001/zeekr_001.glb` 的 `001_INS` +
   `001_Tire_guangren` 结构一致，不是默认输入框里的 xingnengban）。
 * **取消勾选「翻转 Z 轴」**：viewer 的 `DOOR_SIGN` 注释写明它使用 noflip 版 GLB
   （`不勾 flipZ 导出的 GLB 需要取反`）。不勾选时节点名与 382 个节点的
@@ -193,7 +193,7 @@ tex._image || tex.source
 
 ### 9.4 结果（2026-12-20）
 
-* 产物：`www/zeekr_001/model/zeekr_001.glb`，**9,584,448 bytes**（9.1 MiB），
+* 产物：`www/model/zeekr_001/zeekr_001.glb`，**9,584,448 bytes**（9.1 MiB），
   `asset.generator = laya2gltf-v20`；节点 **382**、mesh **175**、材质 **35**
   （旧版每个 mesh 一份共 175，v20 按 lmatRef 去重）、images/textures **12**、
   accessors **625**。
@@ -205,7 +205,7 @@ tex._image || tex.source
   `node --check` 风格的语法检查通过后重新导出；无任何 Node/JS 异常。
 * **Khronos glTF Validator 2.0.0-dev.3.10**：`0 errors`、`0 warnings`，
   36 infos（35 个 `UNUSED_OBJECT TEXCOORD_0` + 1 个 `NODE_EMPTY`，旧模型已有）。
-* 在真实 `www/zeekr_001/model/index.html` 中用 GLTFLoader 加载并截图：无
+* 在真实 `www/model/zeekr_001/index.html` 中用 GLTFLoader 加载并截图：无
   `glbError`、无缺件；与旧版对比，大灯（日行灯纹理）、尾灯/门把手等部位出现
   原贴图细节，车身姿态/颜色（viewer 重涂龙血红）一致。旧/新截图留档在
   `tools/laya2gltf_work/out/001_viewer_old_no_textures.png` 与
@@ -222,7 +222,7 @@ tex._image || tex.source
   默认自己 spawn Edge（需要非受限环境）；`--html-file` 可服务工作区里改过的
   `laya2gltf_dev.html`，`--no-flip` 对应不勾翻转 Z。
 * `tools/laya2gltf_work/viewer_shot.mjs`：挂到同一 Edge，为
-  `www/zeekr_001/model/index.html` 截图（用于视觉对比）。
+  `www/model/zeekr_001/index.html` 截图（用于视觉对比）。
 * 项目根目录 `tests/`：29 个标准库 `unittest` 测试（`py -3.12 -m unittest
   discover -s tests -t .`），覆盖车型 profile、`ZeekrCar` 遥测字段映射、
   `Controller.update()` 的 401 重登重试语义、HTTP 状态→异常映射、
@@ -238,7 +238,7 @@ tex._image || tex.source
    `restyle001Material()` 仍会按 mesh 名重涂颜色并有意清掉部分 `map`。
 2. HDR 环境立方图缺失（`Hdr001.hdr` 404），无环境反射贴图；WhiteTexture 白图
    缺失已按“乘白无影响”跳过。
-3. 7X：现有 `www/zeekr_7x/model/zeekr_7x.glb` 是 `Sketchfab-16.65.0` 生成的
+3. 7X：现有 `www/model/zeekr_7x/zeekr_7x.glb` 是 `Sketchfab-16.65.0` 生成的
    另一套模型（`Sketchfab_model` 根、含 4 textures / 30 materials、节点命名
    `20inch*` 等与 Laya raw 不同），不能用本次 001 的 raw `.lh` 导出流程直接
    替换；若要用 Laya raw 重建 7X，需要单独对照 7X viewer 的节点名/变体逻辑。
@@ -273,7 +273,7 @@ tex._image || tex.source
 `carpaintURP` 初值：`Light==true` → metal .5/rough .34、clearcoat .8/.08；`Reflect_Light==true`（黑磨砂）→ .05/.5；其余金属类 → .85/.3、clearcoat .3/.15。
 `Unlit` 共 5 个、`KHR_materials_clearcoat` 共 8 个、BLEND 5 个唯一材质（12 个 mesh 引用）。
 
-### 10.3 Viewer 最终参数（`www/zeekr_001/model/index.html`）
+### 10.3 Viewer 最终参数（`www/model/zeekr_001/index.html`）
 
 * `const RESTYLE = params.get("restyle") === "1";` — 默认不调用 `restyle001Material()`；加 `?restyle=1` 仍可看旧的红色方案。
 * `mountScene()` 中加入合成天空 **PMREM 环境贴图** `buildSkyEnvironment(renderer)`（512×256 equirect：天蓝→亮白地平线→地灰蓝 + 柔和亮斑），`scene.environmentIntensity=0.25`；仅用于环境反射，不设置 `scene.background`（保留原来的浅灰 CSS 背景）。
@@ -287,7 +287,7 @@ tex._image || tex.source
 
 ### 10.4 最终产物与校验
 
-* `www/zeekr_001/model/zeekr_001.glb`：**9,345,696 bytes**，`generator: laya2gltf-v21`；
+* `www/model/zeekr_001/zeekr_001.glb`：**9,345,696 bytes**，`generator: laya2gltf-v21`；
   382 nodes、175 meshes、625 accessors、**35 materials**、**11 images / 11 textures**（去掉了仅用于 carpaint AO 的 `car_body_ao.jpg`）、636 bufferViews。
   `extensionsUsed = [KHR_materials_unlit, KHR_materials_clearcoat]`。
   材质引用：baseColorTexture 12 处、occlusionTexture 1 处（轮胎 AO）、BLEND 5 个唯一材质、doubleSided 35/35。
@@ -342,7 +342,7 @@ tex._image || tex.source
 
 ### 11.3 校验结果
 
-* **默认配置导出**（DGL / guangren / roof=false / tanhei）：`out/zeekr_001_v22_default.glb` → 已安装为 `www/zeekr_001/model/zeekr_001.glb`，**9,290,080 bytes**，generator `laya2gltf-v22`，节点 **378**（比 v21 少 4 个节点 = 被隐藏的 seat_sport_button/stripe 各父子两个）、mesh 173、materials 35、images/textures 11；`seat_sport_*` 不存在；32 个 guangren 轮辐相关节点存在。
+* **默认配置导出**（DGL / guangren / roof=false / tanhei）：`out/zeekr_001_v22_default.glb` → 已安装为 `www/model/zeekr_001/zeekr_001.glb`，**9,290,080 bytes**，generator `laya2gltf-v22`，节点 **378**（比 v21 少 4 个节点 = 被隐藏的 seat_sport_button/stripe 各父子两个）、mesh 173、materials 35、images/textures 11；`seat_sport_*` 不存在；32 个 guangren 轮辐相关节点存在。
   * 42 个 paint targets 使用 DGL 的 linear factor `[0.355,0.52,0.756]`；第 43 个 `car_body_metal` 按 S001 用 `_kebianjinshu` 金属（符合官方）。
   * 内饰嵌入图片与 tanhei 四文件原始字节 SHA256 全部匹配；`extras.zeekrOrder` 正确。
   * Khronos Validator：**0 errors / 0 warnings / 78 infos**。
@@ -358,7 +358,7 @@ tex._image || tex.source
 1. 轮毂只切换 `001_Tire_*.lh` prefab；官方 `hubList` 对 H004/H005/H008/H009 等附带的刹车盘/红色卡钳显示与材质切换（`shachepan_dipei/gaopei`）未逐项实现——viewer 原有 `hub_shachepan*` 隐藏规则保留。
 2. 撞色车顶只分 S001（否） vs S003/S011（是，22 项统一黑）；官方 `electicList` 的 S002（仅金属件黑）和按具体 code 的细分未单独做选项（当前需求只要 是/否）。
 3. 默认配置使用官方 `defaultCodes`，不等于某一辆真实车的实际订单；页面上可切换任意 9×6×2×5=540 组合后重新导出。
-4. 7X、viewer JS、HA 运行时未改；`www/zeekr_001/model/index.html` 仍为 v21 的材质/tune 逻辑。
+4. 7X、viewer JS、HA 运行时未改；`www/model/zeekr_001/index.html` 仍为 v21 的材质/tune 逻辑。
 
 ## 十二、2026-12-20：001 Viewer 对齐 App 默认场景（角度 / 光照 / 背景）
 
@@ -367,11 +367,11 @@ tex._image || tex.source
 ### 12.1 素材与依据
 
 * 确认 App 背景素材就在本机：`D:\com.zeekrlife.mobile\files\laya3D\prod\assets\loading\bg.png`（1062×2124 PNG，淡蓝天空+远山+冰湖，与截图一致）。
-* 复制生成 Web 版：`www/zeekr_001/model/scene_bg.webp`（1062×2124，RGB，WebP quality 88，33,822 bytes；由原 `bg.png` 转成，不是截图裁剪）。
+* 复制生成 Web 版：`www/model/zeekr_001/scene_bg.webp`（1062×2124，RGB，WebP quality 88，33,822 bytes；由原 `bg.png` 转成，不是截图裁剪）。
 * 官方 `MotionList["001"]`：`rotationYAxis=229.2429, targetPos=0,0.58,-0.18`；据此把默认相机方位从旧 221.5° 调到 229.24°。
 * App 截图裁剪参考：`tools/laya2gltf_work/out/app_reference_car_crop.jpg`（另 `app_reference_wheel_crop.jpg`）。
 
-### 12.2 修改（仅 `www/zeekr_001/model/index.html` + 新背景图）
+### 12.2 修改（仅 `www/model/zeekr_001/index.html` + 新背景图）
 
 * CSS：`html,body` 背景改为 `#dbe7f0 url("./scene_bg.webp") center 22% / cover no-repeat`；`#backdrop{display:none!important}` 去掉原来的底部白色渐变/阴影遮罩。
 * 场景构成：`mountScene()` 不再调用 `buildGround()`（不再画浅灰圆盘和网格，避免遮住背景）；`buildContactShadowOverlay()` 保留但 opacity 0.42→0.30；`buildSkyEnvironment()`（PMREM 合成天空环境）继续保留作金属/清漆反射。
@@ -408,7 +408,7 @@ tex._image || tex.source
 * `tools/laya2gltf_work/laya2gltf.html`（同步 prod，旧 v22 备份为 `laya2gltf.html.bak8`）：
   * `buildNode` 写 `TEXCOORD_0` 时复制 `uv.array` 到 `Float32Array`，对奇数索引 `v` 做 `v' = 1 - v`，不修改 Laya 原几何数组；
   * 版本升为 **v23.0**，`asset.generator = laya2gltf-v23`；标题/日志同步 v23。
-* 用 v23 重新导出默认订单（DGL 电光蓝 / tanhei 碳黑 / guangren 22寸 / 撞色车顶否）并覆盖 `www/zeekr_001/model/zeekr_001.glb`。
+* 用 v23 重新导出默认订单（DGL 电光蓝 / tanhei 碳黑 / guangren 22寸 / 撞色车顶否）并覆盖 `www/model/zeekr_001/zeekr_001.glb`。
 * viewer/订单映射/场景背景/相机/7X/HA 运行时均未改。
 
 ### 13.3 校验结果
@@ -446,7 +446,7 @@ tex._image || tex.source
 ### 14.2 默认值与导出结果
 
 * 不带任何订单参数打开页面时 runner form state 实测：`{paint:"Hong", wheel:"guangren", roof:true, interior:"bohui"}`（默认已切到实际订单）。
-* 导出 GLB：`tools/laya2gltf_work/out/zeekr_001_v23_order_Hong_guangren_roof_bohui.glb`，已复制覆盖 `www/zeekr_001/model/zeekr_001.glb`；**9,303,880 bytes**，SHA256 两者一致。
+* 导出 GLB：`tools/laya2gltf_work/out/zeekr_001_v23_order_Hong_guangren_roof_bohui.glb`，已复制覆盖 `www/model/zeekr_001/zeekr_001.glb`；**9,303,880 bytes**，SHA256 两者一致。
 * `asset.generator = laya2gltf-v23`，`extras.zeekrOrder` = `{paint:"Hong", paintLabel:"星辰红", paintLmat:"car_paint_Hong", wheel:"guangren", wheelLabel:"22寸能量光刃", wheelPrefab:"001_Tire_guangren", contrastRoof:true, interior:"bohui", interiorLabel:"铂灰"}`。
 * 结构：节点 **378**、mesh 173、materials 35、images/textures 11、accessors 617、bufferViews 628。
 * 车漆：34 个未被车顶/饰条规则覆盖的 paint targets 全部使用 Hong（linear factor `[0.7631,0.0005,0.0005]`；对应材质共 34 个 mesh 引用）；DGL 车漆材质不存在；`car_body_metal` 等按撞色车顶=是 → 黑色饰条。
@@ -493,7 +493,7 @@ tex._image || tex.source
   * 日志 `[order]` 与 GLB `extras.zeekrOrder` 增加 `caliper`、`caliperLabel`、`brakeStyle`。
   * **附带修复**：`buildGLB()` 的 JSON chunk padding 之前按 `jsonStr.length`（UTF-16 字符数）补空格，中文 extras 导致 UTF-8 字节长度不是 4 的倍数，Validator 报 `GLB_CHUNK_LENGTH_UNALIGNED`；现改为按 `TextEncoder().encode(jsonStr).length` 字节补到 4 的倍数。
 * `runner.mjs`（同步 tools）：新增 `--caliper <auto|gray|orange>`，formState.order 带 caliper。
-* `www/zeekr_001/model/index.html`：
+* `www/model/zeekr_001/index.html`：
   * 去掉 `^hub_shachepan`（非 `_red`）隐藏规则；只保留隐藏旧道具 `Cylinder002`/`Cube001`；
   * 删除 `if (/_dipei/i.test(n)) o.visible=false`。
   * v24 GLB 已按计划裁剪刹车节点，viewer 直接显示所有剩余刹车件。
@@ -503,7 +503,7 @@ tex._image || tex.source
 
 **默认 GLB（Hong / guangren / 撞色车顶是 / bohui / caliper=auto → brakeStyle=gray）**
 
-* 已覆盖 `www/zeekr_001/model/zeekr_001.glb`；同文件留档 `tools/laya2gltf_work/out/zeekr_001_v24_order_gray.glb`，**9,063,420 bytes**；generator `laya2gltf-v24`。
+* 已覆盖 `www/model/zeekr_001/zeekr_001.glb`；同文件留档 `tools/laya2gltf_work/out/zeekr_001_v24_order_gray.glb`，**9,063,420 bytes**；generator `laya2gltf-v24`。
 * extras：paint=Hong、wheel=guangren、contrastRoof=true、interior=bohui、caliper=`auto`、caliperLabel=`原厂（随轮毂）`、brakeStyle=`gray`。
 * 378−4=**374 节点**、171 mesh、33 materials、10 images、10 textures、610 accessors、620 bufferViews（相比 v23 少了未选中的 dipei 组 + 橙红组各 2 节点、2 mesh 和 hub_red/旧盘材质，expected）。
 * 刹车节点仅保留 `hub_shachepan_gaopei001`（灰金属）、`hub_shachepan_gaopei002`（盘）、`hub_shachepan_gaopei_plastic`；不含 `hub_shachepan_dipei` / `gaopei_plastic_red`；`gaopei002_geo` 的 baseColorTexture 是 `22_brake_disc_map_c_weidakong.jpg`（未打孔盘，即官方 H006 的 `shachepan_dipei` 材质）。
@@ -555,7 +555,7 @@ tex._image || tex.source
 
 * 命令参数：`--path resources/car/7X/7Xfab/7X_WG.lh --no-flip`；自动附加成功：
   `[prefab] 7X 默认附加: resources/car/7X/7Xfab/7X_INS.lh, resources/car/7X/7Xfab/7X_Tire_20_duofu.lh`，两行 `已挂载`，节点 **341**，`mats=159 null=0`，无 `window.__errors`。
-* 产物：`www/zeekr_7x/model/zeekr_7x_test.glb`（新文件；同 `tools/laya2gltf_work/out/zeekr_7x_test.glb`），**12,503,048 bytes**，SHA256 `535EC6F30B39…`；原 `www/zeekr_7x/model/zeekr_7x.glb` 未改（SHA256 `73C030B163BE…`）。
+* 产物：`www/model/zeekr_7x/zeekr_7x_test.glb`（新文件；同 `tools/laya2gltf_work/out/zeekr_7x_test.glb`），**12,503,048 bytes**，SHA256 `535EC6F30B39…`；原 `www/model/zeekr_7x/zeekr_7x.glb` 未改（SHA256 `73C030B163BE…`）。
 * generator `laya2gltf-v25`；341 nodes / 159 meshes / 34 materials / 8 images / 8 textures / 636 accessors / 644 bufferViews；无 `zeekrOrder` extras。
 * Khronos Validator 7X test：**0 errors / 0 warnings / 132 infos**（totalVertexCount 277431、totalTriangleCount 295749、materialCount 34、maxUVs 1）。原 7X GLB validator：0 errors / 1 warning / 355 infos（warning = 原材质 7 的 emissive_strength=0）。
 
@@ -583,10 +583,10 @@ tex._image || tex.source
 
 * `tools/laya2gltf_work/laya2gltf.html` → **v26.0 / `laya2gltf-v26`**（已同步 prod，旧 v25 备份 `.bak12`）：
   * 新增 `lmatExportName(lmat)`：`convertMaterial` 的 `m.name` 改为源 `.lmat` URL basename（去掉 `.lmat` 后缀）；无 URL fallback `lmat.name`/`default`；001 订单 override 材质名设为 `ovId`（`car_paint_Hong`、`heise_tongyong`、`shachepan_dipei` 等）。
-  * 重新导出 7X test v26：`www/zeekr_7x/model/zeekr_7x_test.glb`（同 `tools/laya2gltf_work/out/zeekr_7x_test.glb`），**12,503,236 bytes**，generator `laya2gltf-v26`；341 nodes / 159 meshes / 34 materials / 8 images / 8 textures / 636 accessors / 644 bufferViews；Validator **0 errors / 0 warnings / 132 infos**。
+  * 重新导出 7X test v26：`www/model/zeekr_7x/zeekr_7x_test.glb`（同 `tools/laya2gltf_work/out/zeekr_7x_test.glb`），**12,503,236 bytes**，generator `laya2gltf-v26`；341 nodes / 159 meshes / 34 materials / 8 images / 8 textures / 636 accessors / 644 bufferViews；Validator **0 errors / 0 warnings / 132 infos**。
   * material names 34 个语义名（`zheyangpeng`,`black`,`gaolianghei`,`car_paint_bai`,`chepai`,`moshahei`,`glass_top`,`luntai`,`lunguluosi`,`lunguhei`,`lungujinshu`,`kaqian`,`neishi`,`nappa` 等 + 1×`Fbx Default Material`）— 原 v25 全 `mat` 的问题修复；bbox/顶点/三角面数与 v25 相同。
-  * 原 `www/zeekr_7x/model/zeekr_7x.glb` 未改（SHA256 仍 `73C030B163BE…`）。
-* `www/zeekr_7x/model/index.html` 适配（原 Sketchfab 分支未改）：
+  * 原 `www/model/zeekr_7x/zeekr_7x.glb` 未改（SHA256 仍 `73C030B163BE…`）。
+* `www/model/zeekr_7x/index.html` 适配（原 Sketchfab 分支未改）：
   * `?glb=test` → 加载 `./zeekr_7x_test.glb`；不传仍原 `./zeekr_7x.glb` + `.gltf` fallback（`?model=` 仍是显示标题，不用于选文件）。
   * 通过 `gltf.asset.generator` 判断 `^laya2gltf`：跳过 `setupWheelVariant()`（不再隐藏 `20inch.*` Laya 轮辐，不生成错位 `zeekr_wheel_accent`）；`debugStatus.hidden=true`；`restyleWhite7xMaterial`/`setupMovableParts`/`applyState` 照旧。
   * `restyleWhite7xMaterial(mesh, isLayaGLB=false)`：Laya physical paint（clearcoat `MeshPhysicalMaterial`）用独立参数 `metalness=.04, roughness=.55, clearcoat=0, clearcoatRoughness=0, sheen=0, envMapIntensity=.5`；原 Sketchfab 参数不变（原参数在 7X viewer 无 env 场景下使 Laya 物理车漆呈近黑，实测已修）。
@@ -597,3 +597,25 @@ tex._image || tex.source
   * v26 对照图：`zeekr_7x_compare_original_vs_test_v26.png`（A 原 GLB / B v26 test 均在 7X viewer）。
 * 001 回归（v26 exporter）：`--no-export` 自动附加 001_INS + guangren、节点 374；另导出临时 smoke `out/zeekr_001_v26_smoke.glb`（9,063,736 bytes，generator v26，Validator 0/0/78，material names 含 `car_paint_Hong`/`heise_tongyong`/`shachepan_dipei` 等），001 viewer 截图 `shot_001_v26_smoke.png` 正常；**未覆盖已交付的 001 GLB（仍 v24）**。
 * 文档：新 spec/plan `docs/superpowers/2026-12-20.md#7x-viewer-laya-compat-design`、`docs/superpowers/2026-12-20.md#7x-viewer-laya-compat-plan`（按日期批次合并文档）；比较报告 `docs/zeekr_7x_laya_export_comparison.md` 已更新 v26 表/§4.3/结论；29 unittest 通过；未提交 git。
+
+### 16.6 v27 多车型默认配置导出（2026-12-21）
+
+* `tools/laya2gltf_work/laya2gltf.html` → **v27.0 / `laya2gltf-v27`**：新增 `AUTO_DEFAULT_MODEL_PREFABS`，按官方 `ProjectList.initPrefab/nextPrefab` + `DataList.defaultCodes` 选中的 `hubList` 默认轮毂，自动附加默认内饰/轮毂 prefab。001_WG 继续走实际订单分支（不变）；7X 既有 `7X_INS + 7X_Tire_20_duofu` 并入该表。
+* 生成 13 套默认 GLB / viewer（`www/model/zeekr_<code>/{index.html,profile.js,zeekr_<code>.glb}`；新通用 viewer 使用 `www/shared/viewer/laya-default.js/css`，薄 profile 调用 `createDefaultLayaViewer`）：
+  * 00124 → `00124_INS + 00124_Tire_huanying`；00125 → `00125_INS + 00125_Tire_huanying`；00126 → `00126_INS + 00126_Tire_21_new`
+  * 007 → `007_INS + 007_Tire_A`；00725 → `00725_INS + 00725_Tire_A`；00726 → `00726_INS + 00726_Tire_A`
+  * 7X26 → `7X26_INS + 7X26_Tire_21`；8X → `8x_INS + 8x_Tire_22normal`；9X → `9X_INT + 9X_Tire_22xinyao`
+  * 009 → `009_INS + 009_Tire_19xingyao`；00925 → `00925_INS + 00925_Tire_19xingyao`；00926 → `00926_INS + 00926_Tire_19xinyao`；cc1e（CC1E / 007GT）→ `cc1e_INS + cc1e_Tire_C`
+  * 所有 13 个 v27 GLB 大小：`zeekr_007` 15,264,032；`zeekr_7x26` 12,532,096；`zeekr_8x` 26,159,236；`zeekr_009` 16,327,456；`zeekr_9x` 49,909,468；`zeekr_00124` 12,767,528；`zeekr_00125` 14,078,016；`zeekr_00126` 14,477,204；`zeekr_00725` 17,417,984；`zeekr_00726` 15,198,692；`zeekr_00925` 28,723,496；`zeekr_00926` 33,238,392；`zeekr_cc1e` 14,235,576 bytes（总 270,329,176 bytes / 257.8 MiB）。
+* **00927 缺失**：官方 `resources/car`、全部 `prod/json/config_*.json` 均无 00927 / `00927fab` / 00927 配置；只存在 00926 及完整资产，因此生成 `zeekr_00926` 作为现有相邻年款替代，不伪造 `zeekr_00927`。
+* **默认配置口径**：默认 prefab 几何 + nextPrefab 内饰 + defaultCodes 命中默认轮毂 prefab；未实现各车型 `waiguanList` 车漆、`insList` 内饰纹理、`manualList/electricList/motorList` 隐藏/材质 actions 与订单 UI（新车型通用 viewer 目前是静态默认预览，无 001/7X 专属部件动作/材质规则）。
+* 验证：13 个 GLB 均 generator `laya2gltf-v27`，导出 `window.__errors: []`、均 `[prefab] <code> 默认附加` 且挂载默认内饰+轮毂；Khronos Validator 全部 **0 errors**（总 warnings 90 = 87 `MESH_PRIMITIVE_GENERATED_TANGENT_SPACE` + 3 `IMAGE_FEATURES_UNSUPPORTED`；infos 1878）。证据 `tools/laya2gltf_work/out/multi_default/{validator-summary.json,batch-summary.txt,zeekr_*.glb.report.json,zeekr_*.log,shot_zeekr_*.png}`。
+* 通用 viewer：13 个新车型在无头 Edge（1280×900）全部加载成功：status `默认配置 | zeekr_<code> | generator laya2gltf-v27`、`glbError=null`；联系表 `tools/laya2gltf_work/out/multi_default/multi_model_contact_sheet.png`。`zeekr_api/web_assets.py` 新增全部模型 URL 与 `007GT`→`cc1e` 别名；`py -3.12 -m unittest discover -s tests -t .` **34 tests OK**。001/7X 已有 GLB 未改；未提交 git。
+
+### 16.7 v28 UI 简化 + 订单联动 + 官方默认重导（2026-12-21）
+
+* `laya2gltf.html` → **v28.0 / `laya2gltf-v28`**（已同步 prod，旧 v27 备份 `.bak14`）：车型下拉 `#modelSelect` 自动加载（选择→设 path→loadScene），删除快捷路径、加载场景按钮、flipZ/withTex 复选项及整组官方展示 JSON 选项/JS/extras；固定 no-flip、始终包含贴图；`window.__exporterReady=true` 供 runner 等待。
+* **订单配置联动**：嵌入官方 config 派生的 `#modelOrderSchema`（14 个非 001 模型）；001 保留原 curated 实际订单 UI/逻辑。非 001 按官方 `defaultCodes` 显示默认车漆/轮毂/内饰选项并隐藏卡钳/车顶控件；`ensureOrderUiForPath()` 在 loadScene 前同步 UI/默认；通用应用：轮毂 prefab 附加、paint 目标对象 lmat 覆盖、interior 贴图路径覆盖（`matBase`/`imgBase` 按车型）。未实现非 001 的更复杂官方 actions（隐藏/电子件/踏板/特殊卡钳）。
+* 用 v28 官方默认重导 13 个新车型并覆盖 `www/model/zeekr_<code>/zeekr_<code>.glb`：全部 0 errors；总 warnings 73、infos 1897；日志 `window.__errors: []`；v28 大小：007 14,976,476；7x26 12,532,848；8x 26,159,396；009 16,328,128；9x 49,891,016；00124 12,767,904；00125 14,078,396；00126 14,570,336；00725 17,130,432；00726 14,864,220；00925 28,662,240；00926 32,574,508；cc1e 13,877,816 bytes。证据 `tools/laya2gltf_work/out/multi_default_v28/`（contact sheet、13 screenshot、reports/logs/summaries）。
+* runner 已适配 `__exporterReady` 与缺失 checkbox（新页面固定 noflip/withTex）；001 实际订单 formState 回归通过；007/cc1e DOM eval 验证联动选项/默认（001 9/6/5 + caliper/roof visible；007 15/5/7 + hidden；cc1e 12/11/6）。`node --check` 通过；**34 tests OK**；001 v24 与 7X 原/v26 test 未改；未提交 git。
+

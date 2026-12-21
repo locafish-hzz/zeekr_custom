@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zeekr 7X Pearl White 3D</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../../shared/vendor/three.module.js",
+          "three/addons/": "../../shared/vendor/"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+        --bg-top: #e8f7fb;
+        --bg-mid: #d6e9ef;
+        --bg-bottom: #8fb0c4;
+        --text: #202a31;
+        --muted: #697982;
+        --accent: #12c987;
+        --warning: #c2861b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        position: relative;
+        isolation: isolate;
+        background:
+          radial-gradient(circle at 56% 20%, rgba(255, 255, 255, 0.92), transparent 25%),
+          linear-gradient(180deg, var(--bg-top), var(--bg-mid) 43%, var(--bg-bottom));
+        color: var(--text);
+      }
+
+      body::before {
+        position: absolute;
+        inset: 35% -8% auto;
+        height: 58%;
+        content: "";
+        background:
+          linear-gradient(0deg, rgba(255, 255, 255, 0.18), transparent 74%),
+          repeating-linear-gradient(
+            178deg,
+            rgba(255, 255, 255, 0.35) 0 2px,
+            rgba(72, 105, 122, 0.08) 2px 11px
+          );
+        opacity: 0.86;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      body::after {
+        position: absolute;
+        inset: 31% -4% auto;
+        height: 92px;
+        content: "";
+        background:
+          linear-gradient(9deg, transparent 0 32%, rgba(106, 135, 151, 0.24) 33% 39%, transparent 40%),
+          linear-gradient(-8deg, transparent 0 38%, rgba(118, 147, 162, 0.2) 39% 47%, transparent 48%),
+          linear-gradient(180deg, transparent 0 58%, rgba(117, 150, 166, 0.24) 59% 61%, transparent 62%);
+        filter: blur(1px);
+        opacity: 0.68;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .scene {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 460px;
+        z-index: 1;
+      }
+
+      #stage {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      .hud {
+        position: absolute;
+        z-index: 3;
+        left: clamp(18px, 5vw, 52px);
+        top: clamp(16px, 5vh, 48px);
+        pointer-events: none;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 5vw, 46px);
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      .range {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        font-size: clamp(54px, 13vw, 102px);
+        font-weight: 300;
+        line-height: 0.88;
+      }
+
+      .range span:last-child {
+        font-size: clamp(18px, 5vw, 32px);
+      }
+
+      .subline {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: clamp(14px, 2.8vw, 21px);
+      }
+
+      .chips {
+        position: absolute;
+        z-index: 3;
+        left: 50%;
+        bottom: clamp(16px, 5vh, 42px);
+        display: flex;
+        width: min(92vw, 780px);
+        transform: translateX(-50%);
+        justify-content: center;
+        gap: 10px;
+        pointer-events: none;
+      }
+
+      .chip {
+        display: none;
+        min-width: 72px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.62);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.54);
+        color: #34424a;
+        text-align: center;
+        font-size: 13px;
+        backdrop-filter: blur(12px);
+      }
+
+      .chip.active {
+        display: block;
+      }
+
+      .chip.ok {
+        color: #08724e;
+      }
+
+      .chip.warn {
+        color: var(--warning);
+      }
+
+      .missing {
+        position: absolute;
+        z-index: 4;
+        left: 50%;
+        top: 47%;
+        width: min(82vw, 520px);
+        transform: translate(-50%, -50%);
+        padding: 18px 20px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 18px 48px rgba(64, 91, 105, 0.16);
+        color: #334048;
+        line-height: 1.7;
+        text-align: center;
+        backdrop-filter: blur(12px);
+      }
+
+      .missing strong {
+        font-weight: 700;
+      }
+
+      .missing code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+        font-size: 12px;
+      }
+
+      .missing.hidden {
+        display: none;
+      }
+
+      @media (max-width: 720px) {
+        .chips {
+          flex-wrap: wrap;
+          bottom: 14px;
+        }
+
+        .chip {
+          min-width: 58px;
+          padding: 7px 9px;
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="scene">
+      <div class="hud">
+        <h1 id="modelName">极氪 7X</h1>
+        <div class="range"><span id="rangeValue">--</span><span>km</span></div>
+        <div class="subline" id="displayState">等待 HA 状态</div>
+      </div>
+
+      <canvas id="stage"></canvas>
+
+      <div class="missing" id="missingModel">
+        未找到 <strong>极氪 7X 原始 3D 网格</strong><br />
+        请放入 <code>/config/custom_components/zeekr_custom/www/model/zeekr_7x/zeekr_7x.glb</code><br />
+        或同目录 <code>zeekr_7x.gltf</code>。
+      </div>
+
+      <section class="chips">
+        <div class="chip warn" id="chipLock">未锁车</div>
+        <div class="chip warn" id="chipDoor">车门打开</div>
+        <div class="chip warn" id="chipWindow">车窗打开</div>
+        <div class="chip warn" id="chipSunroof">遮阳帘打开</div>
+        <div class="chip warn" id="chipTrunk">后备箱打开</div>
+        <div class="chip warn" id="chipHood">前盖打开</div>
+        <div class="chip ok" id="chipPlug">已插枪</div>
+        <div class="chip ok" id="chipCharge">充电中</div>
+      </section>
+    </main>
+    <div id="debugStatus" hidden>model: pending</div>
+
+    <script type="module" src="./profile.js"></script>
+  </body>
+</html>
+
+
+
+
+
+

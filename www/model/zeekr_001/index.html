@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>极氪 001 模型</title>
+<output id="modelName" style="display:none">极氪 001</output>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dbe7f0 url("./scene_bg.webp") center 22% / cover no-repeat;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+  #hud{position:fixed;top:14px;left:16px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+  #modelName{display:block!important;color:#202938;font-size:20px;font-weight:650;letter-spacing:0;line-height:1.2;}
+  #status{color:#667085;font-size:12px;}
+  #chips{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,0.92);border:1px solid #d9e0ea;box-shadow:0 8px 24px rgba(15,23,42,0.08);color:#1d2939;font-size:12px;font-weight:500;white-space:nowrap;width:max-content;}
+  .dot{width:8px;height:8px;border-radius:999px;background:#d0d5dd;display:inline-block;flex:0 0 auto;}
+  .dot.on{background:#12b76a;box-shadow:0 0 0 4px rgba(18,183,106,0.14);}
+  .dot.warn{background:#f79009;box-shadow:0 0 0 4px rgba(247,144,9,0.14);}
+  #backdrop{display:none!important;position:fixed;inset:auto 0 0 0;height:190px;z-index:1;pointer-events:none;}
+  #backdrop::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 0%,rgba(255,255,255,0.88) 0%,rgba(244,247,251,0.96) 46%,rgba(231,237,245,0.98) 100%);}
+  #backdrop::after{content:"";position:absolute;left:calc(50% + var(--shift-x, 0px) - 260px);right:auto;bottom:20px;width:520px;height:74px;background:radial-gradient(50% 50% at 50% 50%,rgba(31,41,55,0.24),rgba(31,41,55,0) 70%);filter:blur(6px);}
+  @media (max-width: 720px){
+    #modelName{font-size:18px;}
+    #hud{top:10px;left:12px;gap:4px;}
+    #chips{left:12px;bottom:12px;gap:6px;}
+    .chip{height:28px;font-size:11px;}
+  }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<canvas id="scene"></canvas>
+<div id="hud">
+  <div id="modelName">极氪 001</div>
+  <div id="status">正在加载模型…</div>
+</div>
+<div id="chips"></div>
+<script type="importmap">{"imports":{"three":"../../shared/vendor/three.module.js","three/addons/":"../../shared/vendor/"}}</script>
+<script type="module" src="./profile.js"></script>
+</body>
+</html>

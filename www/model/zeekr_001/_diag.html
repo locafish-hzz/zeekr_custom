@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>diag</title></head>
+<body>
+<pre id="out">loading...</pre>
+<script type="importmap">{"imports":{"three":"../../shared/vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "../../shared/vendor/GLTFLoader.js";
+
+const out = document.getElementById("out");
+const lines = [];
+const p = (s) => { lines.push(s); out.textContent = lines.join("\n"); };
+
+const params = new URLSearchParams(location.search);
+const ry = Number(params.get("ry") || "270");
+const mirror = params.get("mirror") === "1";
+
+const loader = new GLTFLoader();
+loader.load("./zeekr_001.glb", (gltf) => {
+  const root = gltf.scene || gltf.scenes[0];
+  const s = new THREE.Scene();
+  s.add(root);
+  root.rotation.y = ry * Math.PI / 180;
+  if (mirror) root.scale.z = -root.scale.z;
+  s.updateMatrixWorld(true);
+  p("ry=" + ry + " mirror=" + mirror);
+  const names = ["qiandadeng_glass", "weideng_glass", "car_body_chongdiankou", "lf_door_old", "rf_door_old", "lb_door_old", "rb_door_old"];
+  for (const nm of names) {
+    const o = root.getObjectByName(nm);
+    if (!o) { p(nm + ": MISSING"); continue; }
+    const box = new THREE.Box3().setFromObject(o);
+    const c = box.getCenter(new THREE.Vector3());
+    p(nm + ": world center " + c.x.toFixed(2) + ", " + c.y.toFixed(2) + ", " + c.z.toFixed(2));
+  }
+  p("DONE");
+}, undefined, (e) => p("err " + e.message));
+</script>
+</body></html>

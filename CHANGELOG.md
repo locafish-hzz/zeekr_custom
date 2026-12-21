@@ -18,14 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `unknown` sunroof/sunshade/ventilation sensors on cars without them).
   `001` (and the legacy dataset aliases `00124`/`00125`/`00126`) are recognised
   as the old-platform model; `ZeekrCar.model_name` maps them to "Zeekr 001".
-- **001 3D viewer** (`www/zeekr_001/model/index.html`): 001 part naming,
+- **001 3D viewer** (`www/model/zeekr_001/index.html`): 001 part naming,
   material restyling, door-hinge repivoting, and the same postMessage state
   contract as the 7X viewer. Drop `zeekr_001.glb` (and optional
   `zeekr_001_wheels.glb` / `zeekr_001_interior.glb`) into that folder.
 - `zeekr-3d-card.js` now resolves the viewer URL from the vehicle's
   `model_url` attribute (published by the vehicle profile) when no explicit
   `url` is configured, falling back to a `model_name` guess
-  (7X → `/zeekr_custom_static/zeekr_7x`, 001 → `/zeekr_custom_static/zeekr_001`).
+  (7X → `/zeekr_custom_static/model/zeekr_7x/index.html`, 001 →
+  `/zeekr_custom_static/model/zeekr_001/index.html`).
 - **`zeekr_custom.reload_model` service** (`services.py`, `services.yaml`):
   fires a `zeekr_custom_model_reload` bus event that the 3D cards pick up via
   `hass.connection.subscribeEvents(...)` and use to hard-reload their iframe
@@ -54,12 +55,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Bundled web assets:** the integration now registers its packaged `www/`
   directory at `/zeekr_custom_static/` during setup. Viewer URLs, card JS
-  fallbacks and docs no longer use `/local/zeekr_*`; copying `www/zeekr_7x`
-  / `www/zeekr_001` into `/config/www` is no longer needed and the old copies
-  can be removed. Update existing Lovelace resources to
-  `/zeekr_custom_static/zeekr_7x/zeekr-3d-card.js` or
-  `/zeekr_custom_static/zeekr_001/zeekr-3d-card.js` (old
-  `/local/zeekr_*` resources stop working once the duplicate is removed).
+  fallbacks and docs no longer use `/local/zeekr_*`; copying the old viewer
+  folders into `/config/www` is no longer needed and the old copies can be
+  removed. Update the existing Lovelace resource to
+  `/zeekr_custom_static/shared/zeekr-3d-card.js` (old `/local/zeekr_*`
+  resources stop working once the duplicate is removed).
+- **Shared viewer layout:** Three.js `vendor/` + `utils/` now live once under
+  `www/shared/`, together with generic `viewer/{runtime,state,ui,model-profile}.js`.
+  Each model is a thin `www/model/<model>/index.html` entry with a sibling
+  `profile.js` (model-specific loader/material/part rules), and one shared
+  `www/shared/zeekr-3d-card.js` replaces both card copies.
+- **Multi-model default exports (v27):** `laya2gltf.html` auto-attaches
+  `nextPrefab` + the default wheel selected by `defaultCodes` for 007, 7X26,
+  8X, 009, 9X, 00124/5/6, 00725/6 and 00925/6; new thin
+  `www/model/zeekr_<code>/` viewers use `shared/viewer/laya-default.js`.
+  Official resources contain no 00927 — `zeekr_00926` was generated; CC1E is
+  exposed as `zeekr_cc1e` (title 极氪 007GT). These are default prefab exports
+  only (no per-model paint/interior/caliper action UI yet).
+- **Converter UI v28 + model-linked orders:** the page now has a single model
+  dropdown that auto-loads the selected model; the quick-path buttons, Load
+  button, flip-Z / include-textures checkboxes and official-display JSON UI
+  were removed (no-flip + textures are fixed). The order row is linked to the
+  selected model: 001 keeps its curated actual-order controls; other models get
+  official paint / wheel / interior options and defaults, applied via object
+  material and interior-texture overrides. The 13 default GLBs were re-exported
+  as `laya2gltf-v28` with official default paint/interior/wheel.
 - `display_state` respects the profile: the 7X-only sunroof reality check only
   runs when the profile declares a sunroof, and `rear_sunshade_open` is only
   reported for models that have a rear sunshade.

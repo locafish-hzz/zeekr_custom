@@ -116,16 +116,28 @@ vehicle's VIN slug, e.g. `binary_sensor.<vin_slug>_lock`.
 
 ---
 
+## Bundled default models
+
+`www/model/` contains default-configuration viewers (v28 official defaults) for:
+
+- `001`, `7X` (existing hand-tuned viewers)
+- `007`, `7X26`, `8X`, `009`, `9X`, `00124`, `00125`, `00126`, `00725`, `00726`, `00925`, `00926`, `cc1e` (CC1E / 007GT)
+- Example: `/zeekr_custom_static/model/zeekr_007/index.html`; `cc1e` is also addressable through the `007GT` alias in `model_viewer_url()`.
+
+Default means the official config's `initPrefab` main body + `nextPrefab` interior + the wheel / paint / interior option selected by `defaultCodes` (v28 applies those official material and texture overrides). The new-model viewer is a generic static viewer; movable-part rules and model-specific caliper/roof extra actions are not implemented yet. The official dump has no `00927` assets or config entry — `00926` was generated as the available adjacent year; `00927` needs the official asset dump before it can be generated.
+
+---
+
 ## Configure the dashboard
 
 ### 1. Add the 3D card as a Lovelace resource
 
 **Settings → Dashboards → Resources → Add**:
 
-- 7X viewer & card: `/zeekr_custom_static/zeekr_7x/zeekr-3d-card.js`
-- 001 viewer & card: `/zeekr_custom_static/zeekr_001/zeekr-3d-card.js`
+- URL: `/zeekr_custom_static/shared/zeekr-3d-card.js`
+- Type: **JavaScript module**
 
-Type: **JavaScript module**.
+This single shared card module works for every model (7X and 001).
 
 The card resolves the viewer from the entity's `model_url` attribute
 automatically, so a single card definition works for both models:
@@ -133,7 +145,7 @@ automatically, so a single card definition works for both models:
 ```yaml
 type: custom:zeekr-3d-card
 entity: sensor.<vin_slug>_display_state
-# optional: url: /zeekr_custom_static/zeekr_001/model/index.html
+# optional: url: /zeekr_custom_static/model/zeekr_001/index.html
 ```
 
 ### 2. Find your VIN slug
@@ -197,12 +209,14 @@ zeekr_custom/
 │   └── vehicle_profile.py model capability profiles (7X/001/…)
 ├── docs/                  usage notes, dashboard template, designs
 └── www/
-    ├── zeekr_7x/
-    │   ├── model/         Three.js + GLB 3D viewer (index.html, zeekr_7x.glb)
-    │   └── zeekr-3d-card.js   Lovelace iframe wrapper card
-    └── zeekr_001/
-        ├── model/         001 viewer (needs zeekr_001.glb)
-        └── zeekr-3d-card.js
+    ├── shared/
+    │   ├── vendor/        three.module.js, GLTFLoader.js, OrbitControls.js
+    │   ├── utils/         BufferGeometryUtils.js
+    │   ├── viewer/        runtime.js, state.js, ui.js, model-profile.js
+    │   └── zeekr-3d-card.js   shared Lovelace iframe wrapper card
+    └── model/
+        ├── zeekr_7x/      index.html, profile.js, zeekr_7x.glb, zeekr_7x_test.glb
+        └── zeekr_001/     index.html, profile.js, zeekr_001.glb, scene_bg.webp
 ```
 
 ---
